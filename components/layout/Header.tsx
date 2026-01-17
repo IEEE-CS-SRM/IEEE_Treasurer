@@ -1,0 +1,147 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import DevCredits from './DevCredits'
+import { getLoggedInName } from '@/lib/auth-client'
+
+export default function Header() {
+  const [loggedInName, setLoggedInName] = useState<string | null>(null)
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+
+  useEffect(() => {
+    setLoggedInName(getLoggedInName())
+    
+    // Function to update theme
+    const updateTheme = () => {
+      const currentTheme = (document.documentElement.getAttribute('data-theme') || 'dark') as 'dark' | 'light'
+      setTheme(currentTheme)
+    }
+    
+    // Get initial theme
+    updateTheme()
+    
+    // Listen for theme changes
+    const observer = new MutationObserver(updateTheme)
+    
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    })
+    
+    // Also listen to storage changes (when theme is toggled)
+    const handleStorageChange = () => {
+      updateTheme()
+    }
+    window.addEventListener('storage', handleStorageChange)
+    
+    // Poll for theme changes (fallback)
+    const interval = setInterval(updateTheme, 100)
+    
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('storage', handleStorageChange)
+      clearInterval(interval)
+    }
+  }, [])
+
+  return (
+    <header 
+      style={{ 
+        display: 'flex', 
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: '100%',
+        padding: '0 12px',
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 1000,
+        background: 'var(--bg-primary)',
+        boxSizing: 'border-box',
+        height: '70px',
+        borderBottom: '1px solid var(--border-color)',
+        margin: 0,
+      }}
+    >
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        flex: 1,
+        height: '100%',
+      }}>
+        <img 
+          src="/ieee-symbol.jpg" 
+          alt="IEEE CS SRM" 
+          style={{ 
+            height: '55px',
+            width: 'auto',
+            display: 'block',
+            objectFit: 'contain',
+            filter: theme === 'light' ? 'invert(1)' : 'none',
+          }}
+        />
+      </div>
+      <div style={{ 
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flex: 1,
+        height: '100%',
+      }}>
+        <span style={{ 
+          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+          fontSize: '14px', 
+          color: 'var(--text-primary)', 
+          fontWeight: 700, 
+          textTransform: 'uppercase', 
+          letterSpacing: '0.08em',
+          whiteSpace: 'nowrap',
+          lineHeight: '1',
+        }}>The Treasurer Panel</span>
+      </div>
+      <div style={{ 
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: '12px',
+        flex: 1,
+        height: '100%',
+      }}>
+        <DevCredits />
+        {loggedInName && (
+          <Link
+            href="/user"
+            style={{
+              padding: '6px 12px',
+              background: 'transparent',
+              border: '1px solid var(--border-color)',
+              borderRadius: '6px',
+              color: 'var(--text-secondary)',
+              fontSize: '12px',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              whiteSpace: 'nowrap',
+              textDecoration: 'none',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border-hover)'
+              e.currentTarget.style.color = 'var(--text-primary)'
+              e.currentTarget.style.background = 'var(--hover-bg)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border-color)'
+              e.currentTarget.style.color = 'var(--text-secondary)'
+              e.currentTarget.style.background = 'transparent'
+            }}
+          >
+            {loggedInName}
+          </Link>
+        )}
+      </div>
+    </header>
+  )
+}

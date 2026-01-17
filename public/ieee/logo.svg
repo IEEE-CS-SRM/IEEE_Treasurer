@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="40" height="40">
+  <!-- IEEE Logo Symbol -->
+  <rect width="200" height="200" fill="#00629B" rx="4"/>
+  <text x="100" y="140" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="#FFFFFF" text-anchor="middle">IEEE</text>
+</svg>

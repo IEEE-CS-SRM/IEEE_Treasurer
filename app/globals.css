@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CSS Variables matching GradeX theme */
+:root,
+[data-theme="dark"] {
+  --bg-primary: #080808;
+  --bg-secondary: #0a0a0a;
+  --card-bg: rgba(10, 10, 10, 0.7);
+  --text-primary: #f5f5f5;
+  --text-secondary: rgba(245, 245, 245, 0.5);
+  --text-tertiary: rgba(245, 245, 245, 0.35);
+  --border-color: rgba(245, 245, 245, 0.12);
+  --border-hover: rgba(245, 245, 245, 0.3);
+  --hover-bg: rgba(245, 245, 245, 0.06);
+  --shadow-color: rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --text-primary: #080808;
+  --text-secondary: rgba(8, 8, 8, 0.6);
+  --text-tertiary: rgba(8, 8, 8, 0.4);
+  --border-color: rgba(8, 8, 8, 0.12);
+  --border-hover: rgba(8, 8, 8, 0.3);
+  --hover-bg: rgba(8, 8, 8, 0.06);
+  --shadow-color: rgba(0, 0, 0, 0.1);
+}
+
+
+@layer base {
+  * {
+    @apply border-dark-border;
+  }
+  body {
+    font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
