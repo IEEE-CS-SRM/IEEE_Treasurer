@@ -34,6 +34,14 @@ export interface Order {
   expected_delivery_date: string | null
   status: OrderStatus
   event_id: string | null
+  // Payment tracking fields
+  paid_by_name?: string | null
+  paid_by_email?: string | null
+  registration_number?: string | null
+  transaction_id?: string | null
+  payment_proof_url?: string | null
+  domain?: string | null
+  year_of_study?: string | null
   created_by: string | null
   created_at: string
   updated_at: string

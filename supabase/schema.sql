@@ -72,6 +72,14 @@ CREATE TABLE IF NOT EXISTS public.orders (
   expected_delivery_date DATE,
   status order_status NOT NULL DEFAULT 'requested',
   event_id UUID REFERENCES public.events(id),
+  -- Payment tracking fields
+  paid_by_name TEXT,
+  paid_by_email TEXT,
+  registration_number TEXT,
+  transaction_id TEXT,
+  payment_proof_url TEXT,
+  domain TEXT,
+  year_of_study TEXT,
   created_by UUID REFERENCES public.profiles(id),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()

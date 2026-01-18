@@ -12,6 +12,14 @@ interface LanyardOrder {
   total_cost: number
   expected_delivery_date: string
   status: 'requested' | 'approved' | 'ordered' | 'delivered'
+  // Payment tracking
+  paid_by_name?: string
+  paid_by_email?: string
+  registration_number?: string
+  transaction_id?: string
+  payment_proof_url?: string
+  domain?: string
+  year_of_study?: string
   created_at: string
   created_by: string
 }
@@ -27,19 +35,14 @@ export default function LanyardsManager() {
       total_cost: 5000,
       expected_delivery_date: '2024-02-15',
       status: 'ordered',
+      paid_by_name: 'Sarthak Mangalwedhekar',
+      paid_by_email: 'sm4454@srmist.edu.in',
+      registration_number: 'RA2511033010095',
+      transaction_id: 'CICAgOiO1YHFYA',
+      payment_proof_url: 'https://drive.google.com/open?id=163hi9rduPzeD-TsIwUapMfkfcFu3qe75',
+      domain: 'Corporate',
+      year_of_study: 'I',
       created_at: '2024-01-10T10:00:00Z',
-      created_by: 'Harsh Agarwal',
-    },
-    {
-      id: '2',
-      item_name: 'Event Badges',
-      quantity: 200,
-      vendor_name: 'Print Solutions',
-      cost_per_unit: 25,
-      total_cost: 5000,
-      expected_delivery_date: '2024-02-20',
-      status: 'approved',
-      created_at: '2024-01-25T11:00:00Z',
       created_by: 'Harsh Agarwal',
     },
   ])
@@ -51,6 +54,14 @@ export default function LanyardsManager() {
     vendor_name: '',
     cost_per_unit: '',
     expected_delivery_date: '',
+    // Payment fields
+    paid_by_name: '',
+    paid_by_email: '',
+    registration_number: '',
+    transaction_id: '',
+    payment_proof_url: '',
+    domain: '',
+    year_of_study: '',
   })
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -68,6 +79,13 @@ export default function LanyardsManager() {
       total_cost: totalCost,
       expected_delivery_date: formData.expected_delivery_date,
       status: 'requested',
+      paid_by_name: formData.paid_by_name || undefined,
+      paid_by_email: formData.paid_by_email || undefined,
+      registration_number: formData.registration_number || undefined,
+      transaction_id: formData.transaction_id || undefined,
+      payment_proof_url: formData.payment_proof_url || undefined,
+      domain: formData.domain || undefined,
+      year_of_study: formData.year_of_study || undefined,
       created_at: new Date().toISOString(),
       created_by: 'Harsh Agarwal',
     }
@@ -79,6 +97,13 @@ export default function LanyardsManager() {
       vendor_name: '',
       cost_per_unit: '',
       expected_delivery_date: '',
+      paid_by_name: '',
+      paid_by_email: '',
+      registration_number: '',
+      transaction_id: '',
+      payment_proof_url: '',
+      domain: '',
+      year_of_study: '',
     })
     setShowForm(false)
   }
@@ -115,7 +140,7 @@ export default function LanyardsManager() {
             color: 'var(--text-secondary)',
             fontSize: '14px',
           }}>
-            Manage lanyard orders and merchandise procurement
+            Manage lanyard orders and track payments
           </p>
         </div>
         <button
@@ -325,6 +350,212 @@ export default function LanyardsManager() {
                 />
               </div>
             </div>
+
+            <div style={{
+              marginTop: '24px',
+              paddingTop: '24px',
+              borderTop: '1px solid var(--border-color)',
+            }}>
+              <h3 style={{
+                fontSize: '16px',
+                fontWeight: 600,
+                marginBottom: '16px',
+                color: 'var(--text-primary)',
+                fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              }}>
+                Payment Information
+              </h3>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, 1fr)',
+                gap: '16px',
+                marginBottom: '16px',
+              }}>
+                <div>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '14px',
+                    marginBottom: '8px',
+                    color: 'var(--text-secondary)',
+                  }}>
+                    Paid By (Name)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.paid_by_name}
+                    onChange={(e) => setFormData({ ...formData, paid_by_name: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '6px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    }}
+                    placeholder="e.g., Sarthak Mangalwedhekar"
+                  />
+                </div>
+                <div>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '14px',
+                    marginBottom: '8px',
+                    color: 'var(--text-secondary)',
+                  }}>
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={formData.paid_by_email}
+                    onChange={(e) => setFormData({ ...formData, paid_by_email: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '6px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    }}
+                    placeholder="e.g., sm4454@srmist.edu.in"
+                  />
+                </div>
+                <div>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '14px',
+                    marginBottom: '8px',
+                    color: 'var(--text-secondary)',
+                  }}>
+                    Registration Number
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.registration_number}
+                    onChange={(e) => setFormData({ ...formData, registration_number: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '6px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    }}
+                    placeholder="e.g., RA2511033010095"
+                  />
+                </div>
+                <div>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '14px',
+                    marginBottom: '8px',
+                    color: 'var(--text-secondary)',
+                  }}>
+                    Transaction ID
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.transaction_id}
+                    onChange={(e) => setFormData({ ...formData, transaction_id: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '6px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    }}
+                    placeholder="e.g., CICAgOiO1YHFYA"
+                  />
+                </div>
+                <div>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '14px',
+                    marginBottom: '8px',
+                    color: 'var(--text-secondary)',
+                  }}>
+                    Domain
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.domain}
+                    onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '6px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    }}
+                    placeholder="e.g., Corporate, Web Development"
+                  />
+                </div>
+                <div>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '14px',
+                    marginBottom: '8px',
+                    color: 'var(--text-secondary)',
+                  }}>
+                    Year of Study
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.year_of_study}
+                    onChange={(e) => setFormData({ ...formData, year_of_study: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '6px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    }}
+                    placeholder="e.g., I, II, III, IV"
+                  />
+                </div>
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '14px',
+                    marginBottom: '8px',
+                    color: 'var(--text-secondary)',
+                  }}>
+                    Payment Proof URL (Google Drive)
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.payment_proof_url}
+                    onChange={(e) => setFormData({ ...formData, payment_proof_url: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '6px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    }}
+                    placeholder="https://drive.google.com/open?id=..."
+                  />
+                </div>
+              </div>
+            </div>
+
             <button
               type="submit"
               style={{
@@ -337,6 +568,7 @@ export default function LanyardsManager() {
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                marginTop: '16px',
               }}
             >
               Create Order
@@ -389,16 +621,7 @@ export default function LanyardsManager() {
                   color: 'var(--text-secondary)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
-                }}>Quantity</th>
-                <th style={{
-                  textAlign: 'right',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Cost/Unit</th>
+                }}>Qty</th>
                 <th style={{
                   textAlign: 'right',
                   padding: '12px 16px',
@@ -408,6 +631,24 @@ export default function LanyardsManager() {
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                 }}>Total</th>
+                <th style={{
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                }}>Paid By</th>
+                <th style={{
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                }}>Transaction ID</th>
                 <th style={{
                   textAlign: 'left',
                   padding: '12px 16px',
@@ -471,19 +712,34 @@ export default function LanyardsManager() {
                   <td style={{
                     padding: '12px 16px',
                     textAlign: 'right',
-                    color: 'var(--text-secondary)',
-                    fontSize: '14px',
-                  }}>
-                    {formatCurrency(order.cost_per_unit)}
-                  </td>
-                  <td style={{
-                    padding: '12px 16px',
-                    textAlign: 'right',
                     color: 'var(--text-primary)',
                     fontSize: '14px',
                     fontWeight: 600,
                   }}>
                     {formatCurrency(order.total_cost)}
+                  </td>
+                  <td style={{
+                    padding: '12px 16px',
+                    color: 'var(--text-primary)',
+                    fontSize: '14px',
+                    fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    fontWeight: 500,
+                  }}>
+                    {order.paid_by_name || '-'}
+                  </td>
+                  <td style={{
+                    padding: '12px 16px',
+                    color: 'var(--text-secondary)',
+                    fontSize: '13px',
+                    fontFamily: 'monospace',
+                  }}>
+                    {order.transaction_id ? (
+                      <span title={order.transaction_id}>
+                        {order.transaction_id.length > 15 
+                          ? order.transaction_id.substring(0, 15) + '...' 
+                          : order.transaction_id}
+                      </span>
+                    ) : '-'}
                   </td>
                   <td style={{
                     padding: '12px 16px',
