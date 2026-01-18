@@ -68,9 +68,11 @@ export default function TreasuryBox({ expenses, orders }: TreasuryBoxProps) {
           strokeLinecap="round" 
           strokeLinejoin="round"
         >
-          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-          <path d="M2 17l10 5 10-5"></path>
-          <path d="M2 12l10 5 10-5"></path>
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M8 10h8"></path>
+          <path d="M8 14h8"></path>
+          <path d="M12 6v4"></path>
         </svg>
       </div>
       <div style={{ flex: 1 }}>
