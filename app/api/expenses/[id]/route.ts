@@ -57,14 +57,19 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const supabase = await createClient()
     
-    // First check if expense exists
+    // First check if expense exists (without .single() to avoid coercion error)
     const { data: existingData, error: checkError } = await supabase
       .from('expenses')
       .select('id')
       .eq('id', id)
-      .single()
+      .limit(1)
 
-    if (checkError || !existingData) {
+    if (checkError) {
+      console.error('Error checking expense:', checkError)
+      return NextResponse.json({ error: checkError.message }, { status: 500 })
+    }
+
+    if (!existingData || existingData.length === 0) {
       return NextResponse.json({ error: 'Expense not found' }, { status: 404 })
     }
     
@@ -79,6 +84,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       .select()
 
     if (error) {
+      console.error('Error updating expense:', error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
@@ -88,6 +94,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     return NextResponse.json({ data: data[0], message: 'Expense deleted successfully' }, { status: 200 })
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('Delete expense error:', error)
+    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 })
   }
 }
