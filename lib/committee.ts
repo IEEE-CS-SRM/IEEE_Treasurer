@@ -78,3 +78,17 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
   { name: 'Narlapati Manoj Naga Venkata Siva', email: 'manoj79817@gmail.com', raNumber: 'RA2411033010104', position: 'Creatives & Design' },
   { name: 'Shivangi', email: 'sp5317@srmist.edu.in', raNumber: 'RA2411003010817', position: 'Creatives & Design' },
 ]
+
+export const ALLOWED_NAMES = COMMITTEE_MEMBERS.map(member => member.name)
+
+export function getMemberByName(name: string): CommitteeMember | undefined {
+  return COMMITTEE_MEMBERS.find(
+    member => member.name.toLowerCase() === name.toLowerCase()
+  )
+}
+
+export function getMemberByEmail(email: string): CommitteeMember | undefined {
+  return COMMITTEE_MEMBERS.find(
+    member => member.email.toLowerCase() === email.toLowerCase()
+  )
+}
