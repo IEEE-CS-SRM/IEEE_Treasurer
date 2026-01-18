@@ -1,46 +1,13 @@
 'use client'
 
-interface LinkItem {
-  id: string
-  title: string
-  url: string
-  description?: string
-  category: string
-}
-
-const links: LinkItem[] = [
-  {
-    id: '1',
-    title: 'All IEEE Links - Updated Live',
-    url: 'https://docs.google.com/document/d/1z6SEAJaOig3UJv4oAEyZLOMWeFZABHMbIbGcwJg8ciY/edit?usp=sharing',
-    description: 'Comprehensive list of all IEEE links and resources',
-    category: 'Resources',
-  },
-  {
-    id: '2',
-    title: 'IEEE Computer Society SRM',
-    url: 'https://ieeecssrm.in',
-    description: 'Official IEEE CS SRM website',
-    category: 'Official',
-  },
-  {
-    id: '3',
-    title: 'IEEE Membership Portal',
-    url: 'https://www.ieee.org/membership',
-    description: 'IEEE membership management portal',
-    category: 'Membership',
-  },
-  {
-    id: '4',
-    title: 'IEEE Xplore Digital Library',
-    url: 'https://ieeexplore.ieee.org',
-    description: 'Access to IEEE publications and research papers',
-    category: 'Resources',
-  },
-]
+import { importantLinks, categoryOrder, type LinkItem } from '@/lib/links'
 
 export default function ImportantLinks() {
-  const categories = Array.from(new Set(links.map(link => link.category)))
+  // Group links by category in the specified order
+  const linksByCategory = categoryOrder.reduce((acc, category) => {
+    acc[category] = importantLinks.filter(link => link.category === category)
+    return acc
+  }, {} as Record<string, LinkItem[]>)
 
   const getCategoryIcon = (category: string) => {
     switch (category.toLowerCase()) {
@@ -67,6 +34,27 @@ export default function ImportantLinks() {
             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
           </svg>
         )
+      case 'events':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        )
+      case 'tools':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+        )
+      case 'social':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+          </svg>
+        )
       default:
         return (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -74,6 +62,18 @@ export default function ImportantLinks() {
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
           </svg>
         )
+    }
+  }
+
+  const getCategoryColor = (category: string) => {
+    switch (category.toLowerCase()) {
+      case 'resources': return '#60a5fa'
+      case 'official': return '#4ade80'
+      case 'membership': return '#fbbf24'
+      case 'events': return '#f87171'
+      case 'tools': return '#a78bfa'
+      case 'social': return '#fb7185'
+      default: return 'var(--text-primary)'
     }
   }
 
@@ -99,8 +99,10 @@ export default function ImportantLinks() {
         </p>
       </div>
 
-      {categories.map((category) => {
-        const categoryLinks = links.filter(link => link.category === category)
+      {categoryOrder.map((category) => {
+        const categoryLinks = linksByCategory[category]
+        if (!categoryLinks || categoryLinks.length === 0) return null
+
         return (
           <div
             key={category}
@@ -119,7 +121,7 @@ export default function ImportantLinks() {
               marginBottom: '20px',
             }}>
               <div style={{
-                color: 'var(--text-primary)',
+                color: getCategoryColor(category),
                 display: 'flex',
                 alignItems: 'center',
               }}>
@@ -133,6 +135,13 @@ export default function ImportantLinks() {
               }}>
                 {category}
               </h2>
+              <span style={{
+                fontSize: '12px',
+                color: 'var(--text-tertiary)',
+                marginLeft: 'auto',
+              }}>
+                {categoryLinks.length} {categoryLinks.length === 1 ? 'link' : 'links'}
+              </span>
             </div>
 
             <div style={{
@@ -157,7 +166,7 @@ export default function ImportantLinks() {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = 'var(--bg-secondary)'
-                    e.currentTarget.style.borderColor = 'var(--text-primary)'
+                    e.currentTarget.style.borderColor = getCategoryColor(category)
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = 'var(--bg-primary)'
@@ -171,7 +180,7 @@ export default function ImportantLinks() {
                   }}>
                     <div style={{
                       marginTop: '2px',
-                      color: 'var(--text-secondary)',
+                      color: getCategoryColor(category),
                       flexShrink: 0,
                     }}>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
