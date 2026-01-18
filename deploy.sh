@@ -106,12 +106,13 @@ echo -e "${YELLOW}Starting/restarting application...${NC}"
 pm2 restart ecosystem.config.js || pm2 start ecosystem.config.js
 pm2 save
 
-# Setup Nginx configuration
-echo -e "${YELLOW}Setting up Nginx...${NC}"
-cat > "/etc/nginx/sites-available/${APP_NAME}" << EOF
+# Setup Nginx configuration (only if not exists, to avoid conflicts with existing projects)
+if [ ! -f "/etc/nginx/sites-available/${APP_NAME}" ]; then
+    echo -e "${YELLOW}Setting up Nginx configuration...${NC}"
+    cat > "/etc/nginx/sites-available/${APP_NAME}" << EOF
 server {
     listen 80;
-    server_name _;
+    server_name treasurer.gradex.bond ieee-treasurer.local;
 
     location / {
         proxy_pass http://localhost:3002;
@@ -126,15 +127,29 @@ server {
     }
 }
 EOF
+    echo -e "${GREEN}Nginx configuration created at /etc/nginx/sites-available/${APP_NAME}${NC}"
+    echo -e "${YELLOW}To enable this site, manually link it:${NC}"
+    echo -e "${YELLOW}  ln -s /etc/nginx/sites-available/${APP_NAME} /etc/nginx/sites-enabled/${APP_NAME}${NC}"
+    echo -e "${YELLOW}  nginx -t && systemctl reload nginx${NC}"
+else
+    echo -e "${GREEN}Nginx configuration already exists at /etc/nginx/sites-available/${APP_NAME}${NC}"
+fi
 
-# Enable site
-ln -sf "/etc/nginx/sites-available/${APP_NAME}" "/etc/nginx/sites-enabled/${APP_NAME}"
-rm -f /etc/nginx/sites-enabled/default
-
-# Test and reload nginx
-nginx -t && systemctl reload nginx
+# Test nginx config if we can
+if nginx -t 2>/dev/null; then
+    echo -e "${GREEN}Nginx configuration is valid${NC}"
+else
+    echo -e "${YELLOW}Note: Please manually test Nginx config after enabling the site${NC}"
+fi
 
 echo -e "${GREEN}✅ Deployment complete!${NC}"
-echo -e "${GREEN}Application is running on http://your-vps-ip${NC}"
+echo -e "${GREEN}Application is running on port 3002${NC}"
+echo -e "${YELLOW}Access the app at: http://65.20.84.46:3002${NC}"
+echo -e "${YELLOW}Or configure a domain/subdomain in Nginx${NC}"
+echo ""
+echo -e "${YELLOW}To enable Nginx proxy (optional):${NC}"
+echo -e "${YELLOW}  ln -s /etc/nginx/sites-available/${APP_NAME} /etc/nginx/sites-enabled/${APP_NAME}${NC}"
+echo -e "${YELLOW}  nginx -t && systemctl reload nginx${NC}"
+echo ""
 echo -e "${YELLOW}To check application status: pm2 status${NC}"
 echo -e "${YELLOW}To view logs: pm2 logs ${APP_NAME}${NC}"
