@@ -102,42 +102,7 @@ export default function AutoRefreshTransactions({
         expenses={expenses}
         orders={orders}
         userRole={userRole}
-        onRefresh={() => {
-          // Trigger refresh by fetching data again
-          const supabase = createClient()
-          const fetchData = async () => {
-            const { data: expensesData } = await supabase
-              .from('expenses')
-              .select(`
-                *,
-                profiles:submitted_by(full_name, email)
-              `)
-              .order('created_at', { ascending: false })
-              .limit(10)
-            if (expensesData) {
-              setExpenses(expensesData.map(exp => ({
-                ...exp,
-                profiles: exp.profiles || { full_name: exp.paid_by || 'Unknown', email: '' },
-              })))
-            }
-            const { data: ordersData } = await supabase
-              .from('orders')
-              .select(`
-                *,
-                profiles:created_by(full_name, email),
-                is_core_team
-              `)
-              .order('created_at', { ascending: false })
-              .limit(10)
-            if (ordersData) {
-              setOrders(ordersData.map(ord => ({
-                ...ord,
-                profiles: ord.profiles || { full_name: 'Unknown', email: '' },
-              })))
-            }
-          }
-          fetchData()
-        }}
+        onRefresh={fetchData}
       />
     </div>
   )
