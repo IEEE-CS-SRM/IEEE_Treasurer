@@ -57,6 +57,17 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const supabase = await createClient()
     
+    // First check if expense exists
+    const { data: existingData, error: checkError } = await supabase
+      .from('expenses')
+      .select('id')
+      .eq('id', id)
+      .single()
+
+    if (checkError || !existingData) {
+      return NextResponse.json({ error: 'Expense not found' }, { status: 404 })
+    }
+    
     // Soft delete by updating status to rejected
     const { data, error } = await supabase
       .from('expenses')
@@ -72,10 +83,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     if (!data || data.length === 0) {
-      return NextResponse.json({ error: 'Expense not found' }, { status: 404 })
+      return NextResponse.json({ error: 'Failed to update expense' }, { status: 500 })
     }
 
-    return NextResponse.json({ data: data[0] }, { status: 200 })
+    return NextResponse.json({ data: data[0], message: 'Expense deleted successfully' }, { status: 200 })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }

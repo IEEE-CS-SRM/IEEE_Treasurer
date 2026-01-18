@@ -531,7 +531,7 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
                         Edit
                       </button>
                       <button
-                        onClick={() => handleDelete(txn.id)}
+                        onClick={() => handleDelete(txn.id, txn.type)}
                         style={{
                           padding: '6px 12px',
                           background: 'transparent',
