@@ -42,6 +42,8 @@ export interface Order {
   payment_proof_url?: string | null
   domain?: string | null
   year_of_study?: string | null
+  payment_status?: 'PAID' | 'PENDING' | 'VERIFIED' | null
+  is_core_team?: boolean | null
   created_by: string | null
   created_at: string
   updated_at: string
