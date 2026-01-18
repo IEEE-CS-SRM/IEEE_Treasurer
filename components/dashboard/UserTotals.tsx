@@ -8,13 +8,30 @@ interface UserTotalsProps {
   orders: (Order & { profiles?: { full_name: string; email: string } | null })[]
 }
 
+// Normalize user names (combine variations)
+function normalizeUserName(name: string): string {
+  if (!name) return 'Unknown'
+  const lower = name.toLowerCase().trim()
+  
+  // Map "Treasurer" and variations of "Harsh" to "Harsh Agarwal"
+  if (lower === 'treasurer' || lower === 'demo treasurer') {
+    return 'Harsh Agarwal'
+  }
+  if (lower === 'harsh' || lower.startsWith('harsh ')) {
+    return 'Harsh Agarwal'
+  }
+  
+  return name.trim()
+}
+
 export default function UserTotals({ expenses, orders }: UserTotalsProps) {
   // Calculate totals by user
   const userTotals = new Map<string, { expenses: number; orders: number; total: number }>()
 
   // Process expenses
   expenses.forEach((exp) => {
-    const userName = exp.profiles?.full_name || (exp as any).paid_by || 'Unknown'
+    const rawName = exp.profiles?.full_name || (exp as any).paid_by || 'Unknown'
+    const userName = normalizeUserName(rawName)
     const amount = Number(exp.amount) || 0
     
     if (!userTotals.has(userName)) {

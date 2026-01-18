@@ -13,6 +13,7 @@ interface LanyardOrder extends Order {
   domain?: string | null
   year_of_study?: string | null
   payment_status?: 'PAID' | 'PENDING' | 'VERIFIED' | null
+  is_core_team?: boolean | null
 }
 
 export default function LanyardsManager() {
@@ -595,6 +596,15 @@ export default function LanyardsManager() {
                     letterSpacing: '0.05em',
                   }}>Name</th>
                   <th style={{
+                    textAlign: 'center',
+                    padding: '12px 16px',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    color: 'var(--text-secondary)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Type</th>
+                  <th style={{
                     textAlign: 'left',
                     padding: '12px 16px',
                     fontSize: '12px',
@@ -664,6 +674,37 @@ export default function LanyardsManager() {
                       fontWeight: 500,
                     }}>
                       {order.paid_by_name || '-'}
+                    </td>
+                    <td style={{
+                      padding: '12px 16px',
+                      textAlign: 'center',
+                    }}>
+                      {order.is_core_team ? (
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '4px 8px',
+                          background: '#4ade8020',
+                          color: '#4ade80',
+                          borderRadius: '4px',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          border: '1px solid #4ade8040',
+                        }}>
+                          Core
+                        </span>
+                      ) : (
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '4px 8px',
+                          background: 'var(--bg-secondary)',
+                          color: 'var(--text-secondary)',
+                          borderRadius: '4px',
+                          fontSize: '11px',
+                          fontWeight: 500,
+                        }}>
+                          Member
+                        </span>
+                      )}
                     </td>
                     <td style={{
                       padding: '12px 16px',

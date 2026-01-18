@@ -38,12 +38,11 @@ export default async function HomePage() {
         console.log('No expenses found in Supabase, using mock data')
       }
 
-      // Fetch orders
+      // Fetch orders (get all lanyard orders for financial summary)
       const { data: ordersData, error: ordersError } = await supabase
         .from('orders')
         .select('*, profiles!orders_created_by_fkey(full_name, email)')
         .order('created_at', { ascending: false })
-        .limit(10)
 
       if (ordersError) {
         console.error('Error fetching orders:', ordersError)
