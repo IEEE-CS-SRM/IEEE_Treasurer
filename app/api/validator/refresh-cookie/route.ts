@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     const path = await import('path');
     
     const execAsync = promisify(exec);
-    const cookieFile = path.join(process.cwd(), 'IEEE_Membership_Validater', 'ieee_cookie.txt');
+    const cookieFile = path.join(process.cwd(), 'ieee_cookie.txt');
     const loginScript = path.join(process.cwd(), 'scripts', 'ieee_login.py');
 
     // Set environment variables for the Python script
@@ -94,7 +94,7 @@ export async function GET() {
     // Dynamically import to avoid build-time issues
     const fs = await import('fs/promises');
     const path = await import('path');
-    const cookieFile = path.join(process.cwd(), 'IEEE_Membership_Validater', 'ieee_cookie.txt');
+    const cookieFile = path.join(process.cwd(), 'ieee_cookie.txt');
     
     // Read current cookie from file
     const cookie = await fs.readFile(cookieFile, 'utf-8');
