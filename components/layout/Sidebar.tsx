@@ -46,13 +46,6 @@ const icons = {
       <line x1="3" y1="10" x2="21" y2="10"></line>
     </svg>
   ),
-  lanyards: (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-      <path d="M2 17l10 5 10-5"></path>
-      <path d="M2 12l10 5 10-5"></path>
-    </svg>
-  ),
   links: (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
@@ -94,7 +87,6 @@ const useIsMobile = () => {
 
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', path: '/' },
-  { id: 'lanyards', label: 'Lanyards', path: '/lanyards' },
   { id: 'links', label: 'Important Links', path: '/links' },
   { id: 'validator', label: 'IEEE Validator', path: '/validator' },
 ]

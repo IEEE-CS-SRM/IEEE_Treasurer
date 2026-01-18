@@ -30,8 +30,21 @@ export default function FinancialSummary({ orders }: FinancialSummaryProps) {
       return
     }
 
-    // Filter lanyard orders
+    // Filter lanyard orders (if any exist)
     const lanyardOrders = orders.filter(o => o.item_name === 'IEEE Lanyard')
+    
+    // If no lanyard orders, return empty summary
+    if (lanyardOrders.length === 0) {
+      setSummary({
+        totalCollection: 0,
+        totalCost: 0,
+        clubTreasury: 0,
+        coreTeamCollection: 0,
+        membersCollection: 0,
+        totalLanyards: 0,
+      })
+      return
+    }
 
     // Calculate totals
     const totalCollection = lanyardOrders.reduce(
@@ -108,7 +121,7 @@ export default function FinancialSummary({ orders }: FinancialSummaryProps) {
           color: 'var(--text-tertiary)',
           marginTop: '4px',
         }}>
-          {orders.filter(o => o.item_name === 'IEEE Lanyard').length} payments
+          {summary.totalLanyards > 0 ? `${orders.filter(o => o.item_name === 'IEEE Lanyard').length} payments` : 'No data'}
         </div>
       </div>
 
@@ -208,7 +221,7 @@ export default function FinancialSummary({ orders }: FinancialSummaryProps) {
           color: 'var(--text-tertiary)',
           marginTop: '4px',
         }}>
-          {orders.filter(o => o.item_name === 'IEEE Lanyard' && o.is_core_team).length} members
+          {summary.coreTeamCollection > 0 ? `${orders.filter(o => o.item_name === 'IEEE Lanyard' && o.is_core_team).length} members` : '-'}
         </div>
       </div>
 
@@ -241,7 +254,7 @@ export default function FinancialSummary({ orders }: FinancialSummaryProps) {
           color: 'var(--text-tertiary)',
           marginTop: '4px',
         }}>
-          {orders.filter(o => o.item_name === 'IEEE Lanyard' && !o.is_core_team).length} members
+          {summary.membersCollection > 0 ? `${orders.filter(o => o.item_name === 'IEEE Lanyard' && !o.is_core_team).length} members` : '-'}
         </div>
       </div>
     </div>
