@@ -1,7 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import type { Expense, Order, UserRole } from '@/lib/types'
+import AddExpenseForm from './AddExpenseForm'
+import AddCollectionForm from './AddCollectionForm'
 
 const ExpenseIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -25,7 +28,10 @@ interface RecentTransactionsProps {
   onRefresh?: () => void
 }
 
-export default function RecentTransactions({ expenses, orders, userRole }: RecentTransactionsProps) {
+export default function RecentTransactions({ expenses, orders, userRole, onRefresh }: RecentTransactionsProps) {
+  const [showAddExpense, setShowAddExpense] = useState(false)
+  const [showAddCollection, setShowAddCollection] = useState(false)
+
   // Combine and sort transactions by date
   const transactions = [
     ...expenses.map(exp => ({
@@ -90,21 +96,89 @@ export default function RecentTransactions({ expenses, orders, userRole }: Recen
   }
 
   return (
-    <div style={{
-      background: 'var(--card-bg)',
-      border: '1px solid var(--border-color)',
-      borderRadius: '8px',
-      padding: '24px',
-    }}>
-      <h3 style={{
-        fontSize: '18px',
-        fontWeight: 600,
-        color: 'var(--text-primary)',
+    <div>
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         marginBottom: '20px',
-        fontFamily: "'Space Grotesk', system-ui, sans-serif",
       }}>
-        Recent Transactions
-      </h3>
+        <h3 style={{
+          fontSize: '18px',
+          fontWeight: 600,
+          color: 'var(--text-primary)',
+          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+        }}>
+          Recent Transactions
+        </h3>
+        <div style={{ display: 'flex', gap: '12px' }}>
+          <button
+            onClick={() => {
+              setShowAddExpense(!showAddExpense)
+              setShowAddCollection(false)
+            }}
+            style={{
+              padding: '8px 16px',
+              background: showAddExpense ? 'var(--text-primary)' : 'transparent',
+              color: showAddExpense ? 'var(--bg-primary)' : 'var(--text-primary)',
+              border: '1px solid var(--border-color)',
+              borderRadius: '6px',
+              fontSize: '14px',
+              fontWeight: 500,
+              cursor: 'pointer',
+              fontFamily: "'Space Grotesk', system-ui, sans-serif",
+            }}
+          >
+            {showAddExpense ? 'Cancel' : '+ Add Expense'}
+          </button>
+          <button
+            onClick={() => {
+              setShowAddCollection(!showAddCollection)
+              setShowAddExpense(false)
+            }}
+            style={{
+              padding: '8px 16px',
+              background: showAddCollection ? 'var(--text-primary)' : 'transparent',
+              color: showAddCollection ? 'var(--bg-primary)' : 'var(--text-primary)',
+              border: '1px solid var(--border-color)',
+              borderRadius: '6px',
+              fontSize: '14px',
+              fontWeight: 500,
+              cursor: 'pointer',
+              fontFamily: "'Space Grotesk', system-ui, sans-serif",
+            }}
+          >
+            {showAddCollection ? 'Cancel' : '+ Add Collection'}
+          </button>
+        </div>
+      </div>
+
+      {showAddExpense && (
+        <AddExpenseForm
+          onSuccess={() => {
+            setShowAddExpense(false)
+            onRefresh?.()
+          }}
+          onCancel={() => setShowAddExpense(false)}
+        />
+      )}
+
+      {showAddCollection && (
+        <AddCollectionForm
+          onSuccess={() => {
+            setShowAddCollection(false)
+            onRefresh?.()
+          }}
+          onCancel={() => setShowAddCollection(false)}
+        />
+      )}
+
+      <div style={{
+        background: 'var(--card-bg)',
+        border: '1px solid var(--border-color)',
+        borderRadius: '8px',
+        padding: '24px',
+      }}>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%' }}>
           <thead>
