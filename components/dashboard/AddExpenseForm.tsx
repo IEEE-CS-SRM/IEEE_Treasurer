@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import type { ExpenseCategory, PaymentMode, Expense } from '@/lib/types'
+import type { ExpenseCategory, PaymentMode, Expense, ExpenseStatus } from '@/lib/types'
 
 interface AddExpenseFormProps {
   expense?: Expense | null
