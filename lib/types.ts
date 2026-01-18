@@ -56,6 +56,7 @@ export interface Expense {
   date: string
   payment_mode: PaymentMode
   description: string | null
+  paid_by?: string | null
   bill_url: string | null
   status: ExpenseStatus
   event_id: string | null
