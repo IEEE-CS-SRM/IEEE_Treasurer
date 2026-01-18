@@ -1,52 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { formatCurrency } from '@/lib/utils'
+import { createClient } from '@/lib/supabase/client'
+import type { Order } from '@/lib/types'
 
-interface LanyardOrder {
-  id: string
-  item_name: string
-  quantity: number
-  vendor_name: string
-  cost_per_unit: number
-  total_cost: number
-  expected_delivery_date: string
-  status: 'requested' | 'approved' | 'ordered' | 'delivered'
-  // Payment tracking
-  paid_by_name?: string
-  paid_by_email?: string
-  registration_number?: string
-  transaction_id?: string
-  payment_proof_url?: string
-  domain?: string
-  year_of_study?: string
-  created_at: string
-  created_by: string
+interface LanyardOrder extends Order {
+  paid_by_name?: string | null
+  paid_by_email?: string | null
+  registration_number?: string | null
+  transaction_id?: string | null
+  payment_proof_url?: string | null
+  domain?: string | null
+  year_of_study?: string | null
 }
 
 export default function LanyardsManager() {
-  const [orders, setOrders] = useState<LanyardOrder[]>([
-    {
-      id: '1',
-      item_name: 'IEEE Lanyards',
-      quantity: 100,
-      vendor_name: 'ABC Merchandise',
-      cost_per_unit: 50,
-      total_cost: 5000,
-      expected_delivery_date: '2024-02-15',
-      status: 'ordered',
-      paid_by_name: 'Sarthak Mangalwedhekar',
-      paid_by_email: 'sm4454@srmist.edu.in',
-      registration_number: 'RA2511033010095',
-      transaction_id: 'CICAgOiO1YHFYA',
-      payment_proof_url: 'https://drive.google.com/open?id=163hi9rduPzeD-TsIwUapMfkfcFu3qe75',
-      domain: 'Corporate',
-      year_of_study: 'I',
-      created_at: '2024-01-10T10:00:00Z',
-      created_by: 'Harsh Agarwal',
-    },
-  ])
-
+  const [orders, setOrders] = useState<LanyardOrder[]>([])
+  const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
     item_name: '',
@@ -54,7 +25,6 @@ export default function LanyardsManager() {
     vendor_name: '',
     cost_per_unit: '',
     expected_delivery_date: '',
-    // Payment fields
     paid_by_name: '',
     paid_by_email: '',
     registration_number: '',
@@ -64,48 +34,96 @@ export default function LanyardsManager() {
     year_of_study: '',
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Fetch orders from Supabase
+  useEffect(() => {
+    async function fetchOrders() {
+      try {
+        const supabase = createClient()
+        const { data, error } = await supabase
+          .from('orders')
+          .select('*')
+          .order('created_at', { ascending: false })
+
+        if (error) {
+          console.error('Error fetching orders:', error)
+        } else {
+          setOrders((data || []) as LanyardOrder[])
+        }
+      } catch (err) {
+        console.error('Error:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchOrders()
+    
+    // Auto-refresh every 3 seconds
+    const interval = setInterval(fetchOrders, 3000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const quantity = parseInt(formData.quantity)
     const costPerUnit = parseFloat(formData.cost_per_unit)
-    const totalCost = quantity * costPerUnit
 
-    const newOrder: LanyardOrder = {
-      id: Date.now().toString(),
-      item_name: formData.item_name,
-      quantity,
-      vendor_name: formData.vendor_name,
-      cost_per_unit: costPerUnit,
-      total_cost: totalCost,
-      expected_delivery_date: formData.expected_delivery_date,
-      status: 'requested',
-      paid_by_name: formData.paid_by_name || undefined,
-      paid_by_email: formData.paid_by_email || undefined,
-      registration_number: formData.registration_number || undefined,
-      transaction_id: formData.transaction_id || undefined,
-      payment_proof_url: formData.payment_proof_url || undefined,
-      domain: formData.domain || undefined,
-      year_of_study: formData.year_of_study || undefined,
-      created_at: new Date().toISOString(),
-      created_by: 'Harsh Agarwal',
+    try {
+      const supabase = createClient()
+      const { data, error } = await supabase
+        .from('orders')
+        .insert({
+          item_name: formData.item_name,
+          quantity,
+          vendor_name: formData.vendor_name,
+          cost_per_unit: costPerUnit,
+          expected_delivery_date: formData.expected_delivery_date || null,
+          status: 'requested',
+          paid_by_name: formData.paid_by_name || null,
+          paid_by_email: formData.paid_by_email || null,
+          registration_number: formData.registration_number || null,
+          transaction_id: formData.transaction_id || null,
+          payment_proof_url: formData.payment_proof_url || null,
+          domain: formData.domain || null,
+          year_of_study: formData.year_of_study || null,
+        })
+        .select()
+        .single()
+
+      if (error) {
+        console.error('Error creating order:', error)
+        alert('Error creating order: ' + error.message)
+      } else {
+        // Refresh orders list
+        const { data: updatedOrders } = await supabase
+          .from('orders')
+          .select('*')
+          .order('created_at', { ascending: false })
+        
+        if (updatedOrders) {
+          setOrders(updatedOrders as LanyardOrder[])
+        }
+
+        setFormData({
+          item_name: '',
+          quantity: '',
+          vendor_name: '',
+          cost_per_unit: '',
+          expected_delivery_date: '',
+          paid_by_name: '',
+          paid_by_email: '',
+          registration_number: '',
+          transaction_id: '',
+          payment_proof_url: '',
+          domain: '',
+          year_of_study: '',
+        })
+        setShowForm(false)
+      }
+    } catch (err) {
+      console.error('Error:', err)
+      alert('Error creating order')
     }
-
-    setOrders([newOrder, ...orders])
-    setFormData({
-      item_name: '',
-      quantity: '',
-      vendor_name: '',
-      cost_per_unit: '',
-      expected_delivery_date: '',
-      paid_by_name: '',
-      paid_by_email: '',
-      registration_number: '',
-      transaction_id: '',
-      payment_proof_url: '',
-      domain: '',
-      year_of_study: '',
-    })
-    setShowForm(false)
   }
 
   const getStatusColor = (status: string) => {
@@ -116,6 +134,18 @@ export default function LanyardsManager() {
       case 'requested': return '#f87171'
       default: return '#94a3b8'
     }
+  }
+
+  if (loading) {
+    return (
+      <div style={{ 
+        color: 'var(--text-primary)',
+        textAlign: 'center',
+        padding: '40px',
+      }}>
+        <p>Loading orders...</p>
+      </div>
+    )
   }
 
   return (
@@ -140,7 +170,7 @@ export default function LanyardsManager() {
             color: 'var(--text-secondary)',
             fontSize: '14px',
           }}>
-            Manage lanyard orders and track payments
+            Manage lanyard orders and track payments ({orders.length} orders)
           </p>
         </div>
         <button
@@ -309,7 +339,6 @@ export default function LanyardsManager() {
                   type="date"
                   value={formData.expected_delivery_date}
                   onChange={(e) => setFormData({ ...formData, expected_delivery_date: e.target.value })}
-                  required
                   style={{
                     width: '100%',
                     padding: '10px 12px',
@@ -589,192 +618,200 @@ export default function LanyardsManager() {
           marginBottom: '20px',
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
         }}>
-          Order History
+          Order History ({orders.length} orders)
         </h2>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                <th style={{
-                  textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Item</th>
-                <th style={{
-                  textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Vendor</th>
-                <th style={{
-                  textAlign: 'center',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Qty</th>
-                <th style={{
-                  textAlign: 'right',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Total</th>
-                <th style={{
-                  textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Paid By</th>
-                <th style={{
-                  textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Transaction ID</th>
-                <th style={{
-                  textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Delivery Date</th>
-                <th style={{
-                  textAlign: 'center',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr
-                  key={order.id}
-                  style={{
-                    borderBottom: '1px solid var(--border-color)',
-                    transition: 'background 0.2s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'var(--bg-secondary)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'transparent'
-                  }}
-                >
-                  <td style={{
+        {orders.length === 0 ? (
+          <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '40px' }}>
+            No orders found. Create your first order above.
+          </p>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
+                  <th style={{
+                    textAlign: 'left',
                     padding: '12px 16px',
-                    color: 'var(--text-primary)',
-                    fontSize: '14px',
-                    fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    fontSize: '12px',
                     fontWeight: 500,
-                  }}>
-                    {order.item_name}
-                  </td>
-                  <td style={{
-                    padding: '12px 16px',
                     color: 'var(--text-secondary)',
-                    fontSize: '14px',
-                  }}>
-                    {order.vendor_name}
-                  </td>
-                  <td style={{
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Item</th>
+                  <th style={{
+                    textAlign: 'left',
                     padding: '12px 16px',
-                    textAlign: 'center',
-                    color: 'var(--text-primary)',
-                    fontSize: '14px',
+                    fontSize: '12px',
                     fontWeight: 500,
-                  }}>
-                    {order.quantity}
-                  </td>
-                  <td style={{
+                    color: 'var(--text-secondary)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Vendor</th>
+                  <th style={{
+                    textAlign: 'center',
                     padding: '12px 16px',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    color: 'var(--text-secondary)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Qty</th>
+                  <th style={{
                     textAlign: 'right',
-                    color: 'var(--text-primary)',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                  }}>
-                    {formatCurrency(order.total_cost)}
-                  </td>
-                  <td style={{
                     padding: '12px 16px',
-                    color: 'var(--text-primary)',
-                    fontSize: '14px',
-                    fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    fontSize: '12px',
                     fontWeight: 500,
-                  }}>
-                    {order.paid_by_name || '-'}
-                  </td>
-                  <td style={{
-                    padding: '12px 16px',
                     color: 'var(--text-secondary)',
-                    fontSize: '13px',
-                    fontFamily: 'monospace',
-                  }}>
-                    {order.transaction_id ? (
-                      <span title={order.transaction_id}>
-                        {order.transaction_id.length > 15 
-                          ? order.transaction_id.substring(0, 15) + '...' 
-                          : order.transaction_id}
-                      </span>
-                    ) : '-'}
-                  </td>
-                  <td style={{
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Total</th>
+                  <th style={{
+                    textAlign: 'left',
                     padding: '12px 16px',
+                    fontSize: '12px',
+                    fontWeight: 500,
                     color: 'var(--text-secondary)',
-                    fontSize: '14px',
-                  }}>
-                    {new Date(order.expected_delivery_date).toLocaleDateString('en-GB', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </td>
-                  <td style={{
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Paid By</th>
+                  <th style={{
+                    textAlign: 'left',
                     padding: '12px 16px',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    color: 'var(--text-secondary)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Transaction ID</th>
+                  <th style={{
+                    textAlign: 'left',
+                    padding: '12px 16px',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    color: 'var(--text-secondary)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Delivery Date</th>
+                  <th style={{
                     textAlign: 'center',
-                  }}>
-                    <span style={{
-                      display: 'inline-block',
-                      padding: '6px 12px',
-                      background: getStatusColor(order.status) + '20',
-                      color: getStatusColor(order.status),
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      textTransform: 'capitalize',
-                      border: `1px solid ${getStatusColor(order.status)}40`,
-                    }}>
-                      {order.status}
-                    </span>
-                  </td>
+                    padding: '12px 16px',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    color: 'var(--text-secondary)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {orders.map((order) => (
+                  <tr
+                    key={order.id}
+                    style={{
+                      borderBottom: '1px solid var(--border-color)',
+                      transition: 'background 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'var(--bg-secondary)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'transparent'
+                    }}
+                  >
+                    <td style={{
+                      padding: '12px 16px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                      fontWeight: 500,
+                    }}>
+                      {order.item_name}
+                    </td>
+                    <td style={{
+                      padding: '12px 16px',
+                      color: 'var(--text-secondary)',
+                      fontSize: '14px',
+                    }}>
+                      {order.vendor_name}
+                    </td>
+                    <td style={{
+                      padding: '12px 16px',
+                      textAlign: 'center',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontWeight: 500,
+                    }}>
+                      {order.quantity}
+                    </td>
+                    <td style={{
+                      padding: '12px 16px',
+                      textAlign: 'right',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontWeight: 600,
+                    }}>
+                      {formatCurrency(Number(order.total_cost))}
+                    </td>
+                    <td style={{
+                      padding: '12px 16px',
+                      color: 'var(--text-primary)',
+                      fontSize: '14px',
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                      fontWeight: 500,
+                    }}>
+                      {order.paid_by_name || '-'}
+                    </td>
+                    <td style={{
+                      padding: '12px 16px',
+                      color: 'var(--text-secondary)',
+                      fontSize: '13px',
+                      fontFamily: 'monospace',
+                    }}>
+                      {order.transaction_id ? (
+                        <span title={order.transaction_id}>
+                          {order.transaction_id.length > 15 
+                            ? order.transaction_id.substring(0, 15) + '...' 
+                            : order.transaction_id}
+                        </span>
+                      ) : '-'}
+                    </td>
+                    <td style={{
+                      padding: '12px 16px',
+                      color: 'var(--text-secondary)',
+                      fontSize: '14px',
+                    }}>
+                      {order.expected_delivery_date 
+                        ? new Date(order.expected_delivery_date).toLocaleDateString('en-GB', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })
+                        : '-'}
+                    </td>
+                    <td style={{
+                      padding: '12px 16px',
+                      textAlign: 'center',
+                    }}>
+                      <span style={{
+                        display: 'inline-block',
+                        padding: '6px 12px',
+                        background: getStatusColor(order.status) + '20',
+                        color: getStatusColor(order.status),
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        textTransform: 'capitalize',
+                        border: `1px solid ${getStatusColor(order.status)}40`,
+                      }}>
+                        {order.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   )
