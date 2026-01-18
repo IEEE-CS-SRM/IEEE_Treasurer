@@ -51,13 +51,16 @@ export async function POST(request: NextRequest) {
         event_id: event_id || null,
       })
       .select()
-      .single()
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    return NextResponse.json({ data }, { status: 201 })
+    if (!data || data.length === 0) {
+      return NextResponse.json({ error: 'Failed to create order' }, { status: 500 })
+    }
+
+    return NextResponse.json({ data: data[0] }, { status: 201 })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
