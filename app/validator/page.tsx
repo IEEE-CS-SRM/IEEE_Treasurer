@@ -23,6 +23,13 @@ export default function ValidatorPage() {
   const [error, setError] = useState<string | null>(null)
   const [progress, setProgress] = useState({ current: 0, total: 0 })
   const [cookieLocked, setCookieLocked] = useState(true)
+  const [cookieStatus, setCookieStatus] = useState<{
+    online: boolean
+    cookieAge?: number
+    hoursUntilExpiry?: number
+    minutesUntilExpiry?: number
+    status?: string
+  }>({ online: false })
 
   // Load cookie from API on mount
   useEffect(() => {
@@ -40,6 +47,29 @@ export default function ValidatorPage() {
       }
     }
     loadCookie()
+  }, [])
+
+  // Check cookie freshness status every 30 seconds
+  useEffect(() => {
+    const checkCookieStatus = async () => {
+      try {
+        const response = await fetch('/api/validator/status')
+        if (response.ok) {
+          const data = await response.json()
+          setCookieStatus(data)
+        }
+      } catch (err) {
+        console.error('Error checking cookie status:', err)
+      }
+    }
+
+    // Check immediately
+    checkCookieStatus()
+
+    // Then check every 30 seconds
+    const interval = setInterval(checkCookieStatus, 30000)
+
+    return () => clearInterval(interval)
   }, [])
 
   const handleValidate = async () => {
@@ -164,15 +194,70 @@ export default function ValidatorPage() {
               color: 'var(--text-primary)',
             }}>
               <div style={{ marginBottom: '30px' }}>
-                <h1 style={{
-                  fontSize: '2rem',
-                  fontWeight: 600,
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
                   marginBottom: '8px',
-                  color: 'var(--text-primary)',
-                  fontFamily: "'Space Grotesk', system-ui, sans-serif",
                 }}>
-                  IEEE Membership Validator
-                </h1>
+                  <h1 style={{
+                    fontSize: '2rem',
+                    fontWeight: 600,
+                    margin: 0,
+                    color: 'var(--text-primary)',
+                    fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                  }}>
+                    IEEE Membership Validator
+                  </h1>
+                  <div style={{
+                    position: 'relative',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                  }}>
+                    <div
+                      className={cookieStatus.online ? 'status-dot-online' : ''}
+                      style={{
+                        width: '12px',
+                        height: '12px',
+                        borderRadius: '50%',
+                        background: cookieStatus.online ? '#4ade80' : '#ef4444',
+                        boxShadow: cookieStatus.online
+                          ? '0 0 8px #4ade80, 0 0 16px rgba(74, 222, 128, 0.5)'
+                          : 'none',
+                      }}
+                    />
+                    <span style={{
+                      marginLeft: '8px',
+                      fontSize: '12px',
+                      color: cookieStatus.online ? '#4ade80' : '#ef4444',
+                      fontWeight: 500,
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    }}>
+                      {cookieStatus.online ? 'Online' : 'Offline'}
+                    </span>
+                  </div>
+                  {cookieStatus.online && cookieStatus.hoursUntilExpiry !== undefined && (
+                    <span style={{
+                      fontSize: '11px',
+                      color: 'var(--text-tertiary)',
+                      marginLeft: '8px',
+                    }}>
+                      (expires in {cookieStatus.hoursUntilExpiry}h {cookieStatus.minutesUntilExpiry}m)
+                    </span>
+                  )}
+                </div>
+                <style jsx>{`
+                  @keyframes pulse {
+                    0%, 100% {
+                      opacity: 1;
+                      box-shadow: 0 0 8px #4ade80, 0 0 16px rgba(74, 222, 128, 0.5);
+                    }
+                    50% {
+                      opacity: 0.7;
+                      box-shadow: 0 0 12px #4ade80, 0 0 24px rgba(74, 222, 128, 0.7);
+                    }
+                  }
+                `}</style>
                 <p style={{
                   color: 'var(--text-secondary)',
                   fontSize: '14px',
