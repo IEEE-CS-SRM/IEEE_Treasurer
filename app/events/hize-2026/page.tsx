@@ -7,7 +7,6 @@ export default function HIZE2026Page() {
     <ProtectedRoute>
       <div style={{ 
         minHeight: '100vh',
-        background: 'var(--bg-primary)',
         paddingTop: '70px',
       }}>
         <Header />

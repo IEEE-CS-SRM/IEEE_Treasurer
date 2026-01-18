@@ -2,6 +2,7 @@ import Header from '@/components/layout/Header'
 import LayoutWrapper from '@/components/layout/LayoutWrapper'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import AutoRefreshTransactions from '@/components/dashboard/AutoRefreshTransactions'
+import HeaderImage from '@/components/dashboard/HeaderImage'
 import { MOCK_EXPENSES, MOCK_ORDERS, MOCK_USER } from '@/lib/supabase/mock'
 import { createClient } from '@/lib/supabase/server'
 
@@ -68,7 +69,6 @@ export default async function HomePage() {
     <ProtectedRoute>
       <div style={{ 
         minHeight: '100vh',
-        background: 'var(--bg-primary)',
         paddingTop: '70px',
       }}>
         <Header />
@@ -80,7 +80,9 @@ export default async function HomePage() {
         }}>
         <div style={{ 
           color: 'var(--text-primary)',
+          position: 'relative',
         }}>
+          <HeaderImage />
           <div style={{ marginBottom: '30px' }}>
             <h1 style={{ 
               fontSize: '2rem', 

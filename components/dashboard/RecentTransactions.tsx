@@ -30,7 +30,7 @@ export default function RecentTransactions({ expenses, orders, userRole }: Recen
     ...expenses.map(exp => ({
       id: exp.id,
       type: 'expense' as const,
-      description: `${exp.category} - ${exp.description || 'N/A'}`,
+      description: exp.description || 'N/A',
       amount: -Number(exp.amount),
       date: exp.date,
       status: exp.status,
@@ -51,20 +51,40 @@ export default function RecentTransactions({ expenses, orders, userRole }: Recen
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 10)
 
-  const getStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
+  const getStatusStyle = (status: string) => {
+    const lowerStatus = status.toLowerCase()
+    switch (lowerStatus) {
       case 'approved':
-        return '#4ade80'
-      case 'pending':
-        return '#fbbf24'
-      case 'rejected':
-        return '#ef4444'
-      case 'ordered':
-        return '#60a5fa'
       case 'delivered':
-        return '#4ade80'
+        return {
+          color: '#4ade80',
+          background: 'rgba(74, 222, 128, 0.1)',
+          border: '1px solid rgba(74, 222, 128, 0.3)',
+        }
+      case 'pending':
+        return {
+          color: '#fbbf24',
+          background: 'rgba(251, 191, 36, 0.1)',
+          border: '1px solid rgba(251, 191, 36, 0.3)',
+        }
+      case 'rejected':
+        return {
+          color: '#ef4444',
+          background: 'rgba(239, 68, 68, 0.1)',
+          border: '1px solid rgba(239, 68, 68, 0.3)',
+        }
+      case 'ordered':
+        return {
+          color: '#60a5fa',
+          background: 'rgba(96, 165, 250, 0.1)',
+          border: '1px solid rgba(96, 165, 250, 0.3)',
+        }
       default:
-        return 'var(--text-secondary)'
+        return {
+          color: 'var(--text-secondary)',
+          background: 'rgba(245, 245, 245, 0.05)',
+          border: '1px solid var(--border-color)',
+        }
     }
   }
 
@@ -190,7 +210,10 @@ export default function RecentTransactions({ expenses, orders, userRole }: Recen
                   <span style={{
                     fontSize: '12px',
                     textTransform: 'capitalize',
-                    color: getStatusColor(txn.status),
+                    padding: '4px 8px',
+                    borderRadius: '4px',
+                    display: 'inline-block',
+                    ...getStatusStyle(txn.status),
                   }}>
                     {txn.status}
                   </span>

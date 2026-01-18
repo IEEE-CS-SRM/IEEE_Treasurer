@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
-
-const ALLOWED_NAMES = ['Harsh Agarwal', 'Keshav Gupta']
+import { ALLOWED_NAMES } from '@/lib/committee'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -54,7 +53,6 @@ export default function LoginPage() {
   return (
     <div style={{ 
       minHeight: '100vh',
-      background: 'var(--bg-primary)',
       paddingTop: '70px',
     }}>
       <Header />
@@ -99,9 +97,9 @@ export default function LoginPage() {
                 style={{
                   width: '100%',
                   padding: '12px 16px',
-                  background: 'var(--bg-primary)',
                   border: '1px solid var(--border-color)',
                   borderRadius: '8px',
+                  background: 'var(--bg-primary)',
                   color: 'var(--text-primary)',
                   fontSize: '14px',
                   fontFamily: "'Space Grotesk', system-ui, sans-serif",

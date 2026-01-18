@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'IEEE CS SRM - Treasurer Portal',
+  title: 'IEEE Treasurer Panel',
   description: 'Internal financial management dashboard',
 }
 

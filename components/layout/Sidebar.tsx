@@ -19,6 +19,12 @@ const icons = {
       <rect x="3" y="14" width="7" height="7"></rect>
     </svg>
   ),
+  validator: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 12l2 2 4-4"></path>
+      <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"></path>
+    </svg>
+  ),
   orders: (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
@@ -75,6 +81,7 @@ const useIsMobile = () => {
 
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', path: '/' },
+  { id: 'validator', label: 'IEEE Validator', path: '/validator' },
 ]
 
 const eventItems = [

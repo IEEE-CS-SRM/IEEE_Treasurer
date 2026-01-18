@@ -100,7 +100,7 @@ export default function Header() {
           letterSpacing: '0.08em',
           whiteSpace: 'nowrap',
           lineHeight: '1',
-        }}>The Treasurer Panel</span>
+        }}>IEEE Treasurer Panel</span>
       </div>
       <div style={{ 
         display: 'flex',

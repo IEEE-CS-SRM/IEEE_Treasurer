@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import RecentTransactions from './RecentTransactions'
+import UserTotals from './UserTotals'
 import type { Expense, Order, UserRole } from '@/lib/types'
 
 interface AutoRefreshTransactionsProps {
@@ -84,6 +85,10 @@ export default function AutoRefreshTransactions({
           Updating...
         </div>
       )}
+      <UserTotals
+        expenses={expenses}
+        orders={orders}
+      />
       <RecentTransactions
         expenses={expenses}
         orders={orders}
