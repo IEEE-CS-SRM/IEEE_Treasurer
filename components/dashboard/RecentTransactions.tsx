@@ -305,6 +305,7 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
           </tbody>
         </table>
       </div>
+      </div>
     </div>
   )
 }
