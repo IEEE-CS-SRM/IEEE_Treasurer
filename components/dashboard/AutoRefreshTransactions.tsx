@@ -43,7 +43,7 @@ export default function AutoRefreshTransactions({
         })))
       }
 
-      // Fetch orders
+      // Fetch orders/collections (skip if table doesn't exist)
       const { data: ordersData, error: ordersError } = await supabase
         .from('orders')
         .select(`
@@ -59,6 +59,9 @@ export default function AutoRefreshTransactions({
           ...ord,
           profiles: ord.profiles || { full_name: 'Unknown', email: '' },
         })))
+      } else if (ordersError && ordersError.code === 'PGRST205') {
+        // Table doesn't exist - keep using initial orders (mock data)
+        // This is expected if you're using a single table structure
       }
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -71,8 +74,8 @@ export default function AutoRefreshTransactions({
     // Fetch immediately on mount
     fetchData()
 
-    // Set up interval to fetch every 3 seconds
-    const interval = setInterval(fetchData, 3000)
+    // Set up interval to fetch every 2 minutes (120000 ms)
+    const interval = setInterval(fetchData, 120000)
 
     // Cleanup interval on unmount
     return () => clearInterval(interval)

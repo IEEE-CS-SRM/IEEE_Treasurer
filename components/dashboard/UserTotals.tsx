@@ -57,12 +57,13 @@ export default function UserTotals({ expenses, orders }: UserTotalsProps) {
     totals.total += amount // Orders are positive
   })
 
-  // Convert to array and sort by total (descending)
+  // Convert to array, filter out Unknown entries, and sort by total (descending)
   const sortedTotals = Array.from(userTotals.entries())
     .map(([name, totals]) => ({
       name,
       ...totals,
     }))
+    .filter((item) => item.name.toLowerCase() !== 'unknown')
     .sort((a, b) => Math.abs(b.total) - Math.abs(a.total))
 
   if (sortedTotals.length === 0) {

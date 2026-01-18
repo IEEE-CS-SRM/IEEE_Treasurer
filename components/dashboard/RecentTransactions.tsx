@@ -21,6 +21,15 @@ const OrderIcon = () => (
   </svg>
 )
 
+const TrashIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="3 6 5 6 21 6"></polyline>
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+    <line x1="10" y1="11" x2="10" y2="17"></line>
+    <line x1="14" y1="11" x2="14" y2="17"></line>
+  </svg>
+)
+
 interface RecentTransactionsProps {
   expenses: (Expense & { profiles?: { full_name: string; email: string } | null })[]
   orders: (Order & { profiles?: { full_name: string; email: string } | null })[]
@@ -28,12 +37,35 @@ interface RecentTransactionsProps {
   onRefresh?: () => void
 }
 
+type SortColumn = 'description' | 'amount' | 'date' | 'status' | 'user' | 'createdAt'
+type SortDirection = 'asc' | 'desc'
+
+const SortArrowIcon = ({ direction }: { direction: 'asc' | 'desc' | null }) => {
+  if (!direction) return null
+  return (
+    <span style={{ marginLeft: '4px', display: 'inline-flex', alignItems: 'center' }}>
+      {direction === 'asc' ? (
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+      ) : (
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      )}
+    </span>
+  )
+}
+
 export default function RecentTransactions({ expenses, orders, userRole, onRefresh }: RecentTransactionsProps) {
   const [showAddExpense, setShowAddExpense] = useState(false)
   const [showAddCollection, setShowAddCollection] = useState(false)
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
+  const [sortColumn, setSortColumn] = useState<SortColumn>('date')
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
 
-  // Combine and sort transactions by date
-  const transactions = [
+  // Combine transactions
+  const allTransactions = [
     ...expenses.map(exp => ({
       id: exp.id,
       type: 'expense' as const,
@@ -41,8 +73,9 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
       amount: -Number(exp.amount),
       date: exp.date,
       status: exp.status,
-      user: exp.profiles?.full_name || 'Unknown',
+      user: exp.profiles?.full_name || (exp as any).paid_by || 'Unknown',
       createdAt: exp.created_at,
+      expenseData: exp, // Store full expense data for editing
     })),
     ...orders.map(ord => ({
       id: ord.id,
@@ -55,8 +88,75 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
       createdAt: ord.created_at,
     })),
   ]
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 10)
+
+  // Sort transactions based on sort column and direction
+  const transactions = [...allTransactions].sort((a, b) => {
+    let aValue: any
+    let bValue: any
+
+    switch (sortColumn) {
+      case 'description':
+        aValue = a.description?.toLowerCase() || ''
+        bValue = b.description?.toLowerCase() || ''
+        break
+      case 'amount':
+        aValue = Math.abs(a.amount)
+        bValue = Math.abs(b.amount)
+        break
+      case 'date':
+        aValue = new Date(a.date).getTime()
+        bValue = new Date(b.date).getTime()
+        break
+      case 'status':
+        aValue = a.status?.toLowerCase() || ''
+        bValue = b.status?.toLowerCase() || ''
+        break
+      case 'user':
+        aValue = a.user?.toLowerCase() || ''
+        bValue = b.user?.toLowerCase() || ''
+        break
+      case 'createdAt':
+      default:
+        aValue = new Date(a.createdAt).getTime()
+        bValue = new Date(b.createdAt).getTime()
+        break
+    }
+
+    if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1
+    if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1
+    return 0
+  })
+
+  const handleSort = (column: SortColumn) => {
+    if (sortColumn === column) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSortColumn(column)
+      setSortDirection('asc')
+    }
+  }
+
+  const handleDelete = async (expenseId: string) => {
+    if (!confirm('Are you sure you want to delete this expense? This action cannot be undone.')) {
+      return
+    }
+
+    try {
+      const response = await fetch(`/api/expenses/${expenseId}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.error || 'Failed to delete expense')
+      }
+
+      // Refresh the data after deletion
+      onRefresh?.()
+    } catch (err: any) {
+      alert(err.message || 'Error deleting expense')
+    }
+  }
 
   const getStatusStyle = (status: string) => {
     const lowerStatus = status.toLowerCase()
@@ -109,7 +209,7 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
           color: 'var(--text-primary)',
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
         }}>
-          Recent Transactions
+          All Transactions
         </h3>
         <div style={{ display: 'flex', gap: '12px' }}>
           <button
@@ -153,13 +253,24 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
         </div>
       </div>
 
-      {showAddExpense && (
+      {showAddExpense && !editingExpense && (
         <AddExpenseForm
           onSuccess={() => {
             setShowAddExpense(false)
             onRefresh?.()
           }}
           onCancel={() => setShowAddExpense(false)}
+        />
+      )}
+
+      {editingExpense && (
+        <AddExpenseForm
+          expense={editingExpense}
+          onSuccess={() => {
+            setEditingExpense(null)
+            onRefresh?.()
+          }}
+          onCancel={() => setEditingExpense(null)}
         />
       )}
 
@@ -192,51 +303,140 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
               }}>Type</th>
+              <th 
+                onClick={() => handleSort('description')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = 'var(--text-primary)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = 'var(--text-secondary)'
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  Description
+                  <SortArrowIcon direction={sortColumn === 'description' ? sortDirection : null} />
+                </span>
+              </th>
+              <th 
+                onClick={() => handleSort('amount')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = 'var(--text-primary)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = 'var(--text-secondary)'
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  Amount
+                  <SortArrowIcon direction={sortColumn === 'amount' ? sortDirection : null} />
+                </span>
+              </th>
+              <th 
+                onClick={() => handleSort('date')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = 'var(--text-primary)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = 'var(--text-secondary)'
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  Date
+                  <SortArrowIcon direction={sortColumn === 'date' ? sortDirection : null} />
+                </span>
+              </th>
+              <th 
+                onClick={() => handleSort('status')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = 'var(--text-primary)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = 'var(--text-secondary)'
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  Status
+                  <SortArrowIcon direction={sortColumn === 'status' ? sortDirection : null} />
+                </span>
+              </th>
+              <th 
+                onClick={() => handleSort('user')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = 'var(--text-primary)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = 'var(--text-secondary)'
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  User
+                  <SortArrowIcon direction={sortColumn === 'user' ? sortDirection : null} />
+                </span>
+              </th>
               <th style={{
-                textAlign: 'left',
+                textAlign: 'center',
                 padding: '12px 16px',
                 fontSize: '12px',
                 fontWeight: 500,
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
-              }}>Description</th>
-              <th style={{
-                textAlign: 'left',
-                padding: '12px 16px',
-                fontSize: '12px',
-                fontWeight: 500,
-                color: 'var(--text-secondary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}>Amount</th>
-              <th style={{
-                textAlign: 'left',
-                padding: '12px 16px',
-                fontSize: '12px',
-                fontWeight: 500,
-                color: 'var(--text-secondary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}>Date</th>
-              <th style={{
-                textAlign: 'left',
-                padding: '12px 16px',
-                fontSize: '12px',
-                fontWeight: 500,
-                color: 'var(--text-secondary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}>Status</th>
-              <th style={{
-                textAlign: 'left',
-                padding: '12px 16px',
-                fontSize: '12px',
-                fontWeight: 500,
-                color: 'var(--text-secondary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}>User</th>
+              }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -299,6 +499,65 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
                   fontSize: '14px',
                 }}>
                   {txn.user}
+                </td>
+                <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                  {txn.type === 'expense' && txn.expenseData && (
+                    <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
+                      <button
+                        onClick={() => {
+                          setEditingExpense(txn.expenseData as Expense)
+                          setShowAddExpense(false)
+                          setShowAddCollection(false)
+                        }}
+                        style={{
+                          padding: '6px 12px',
+                          background: 'transparent',
+                          border: '1px solid var(--border-color)',
+                          borderRadius: '6px',
+                          color: 'var(--text-secondary)',
+                          fontSize: '12px',
+                          cursor: 'pointer',
+                          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = 'var(--border-hover)'
+                          e.currentTarget.style.color = 'var(--text-primary)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = 'var(--border-color)'
+                          e.currentTarget.style.color = 'var(--text-secondary)'
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(txn.id)}
+                        style={{
+                          padding: '6px 12px',
+                          background: 'transparent',
+                          border: '1px solid #ef4444',
+                          borderRadius: '6px',
+                          color: '#ef4444',
+                          fontSize: '12px',
+                          cursor: 'pointer',
+                          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'
+                          e.currentTarget.style.borderColor = '#dc2626'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'transparent'
+                          e.currentTarget.style.borderColor = '#ef4444'
+                        }}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
+                  )}
                 </td>
               </tr>
             ))}

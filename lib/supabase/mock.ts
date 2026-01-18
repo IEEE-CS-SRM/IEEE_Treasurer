@@ -223,37 +223,6 @@ export const MOCK_EXPENSES = [
 ]
 
 export const MOCK_ORDERS = [
-  {
-    id: 'order-1',
-    item_name: 'IEEE Lanyards',
-    quantity: 100,
-    vendor_name: 'ABC Merchandise',
-    cost_per_unit: 50,
-    total_cost: 5000,
-    expected_delivery_date: '2024-02-15',
-    status: 'ordered',
-    event_id: null,
-    created_by: 'user-123',
-    created_at: '2024-01-10T10:00:00Z',
-    updated_at: '2024-01-10T10:00:00Z',
-    profiles: { full_name: 'Treasurer', email: 'treasurer@ieee.org' },
-    events: null,
-  },
-  {
-    id: 'order-2',
-    item_name: 'Event Badges',
-    quantity: 200,
-    vendor_name: 'Print Solutions',
-    cost_per_unit: 25,
-    total_cost: 5000,
-    expected_delivery_date: '2024-02-20',
-    status: 'approved',
-    event_id: null,
-    created_by: 'user-123',
-    created_at: '2024-01-25T11:00:00Z',
-    updated_at: '2024-01-25T11:00:00Z',
-    profiles: { full_name: 'Treasurer', email: 'treasurer@ieee.org' },
-    events: null,
-  },
+  // No mock orders - only show data from Supabase
 ]
 

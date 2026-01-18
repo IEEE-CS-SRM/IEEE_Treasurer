@@ -41,7 +41,8 @@ export default async function HomePage() {
         console.log('No expenses found in Supabase, using mock data')
       }
 
-      // Fetch orders (get all lanyard orders for financial summary)
+      // Fetch orders/collections (get all lanyard orders for financial summary)
+      // Note: If orders table doesn't exist, we'll use mock data as fallback
       const { data: ordersData, error: ordersError } = await supabase
         .from('orders')
         .select(`
@@ -52,15 +53,20 @@ export default async function HomePage() {
         .order('created_at', { ascending: false })
 
       if (ordersError) {
-        console.error('Error fetching orders:', JSON.stringify(ordersError, null, 2))
+        // If table doesn't exist, silently use mock data (expected behavior)
+        if (ordersError.code === 'PGRST205') {
+          console.log('Orders table not found, using mock data for collections/orders')
+        } else {
+          console.error('Error fetching orders:', JSON.stringify(ordersError, null, 2))
+        }
       } else if (ordersData && ordersData.length > 0) {
         orders = ordersData.map((ord: any) => ({
           ...ord,
           profiles: ord.profiles || { full_name: 'Unknown', email: '' },
         }))
-        console.log(`Fetched ${orders.length} orders from Supabase`)
+        console.log(`Fetched ${orders.length} orders/collections from Supabase`)
       } else {
-        console.log('No orders found in Supabase, using mock data')
+        console.log('No orders/collections found in Supabase, using mock data')
       }
     } catch (error) {
       console.error('Error fetching from Supabase:', error)
