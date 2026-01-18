@@ -39,6 +39,7 @@ export default function LanyardsManager() {
     async function fetchOrders() {
       try {
         const supabase = createClient()
+        // Simple select without joins to avoid RLS recursion
         const { data, error } = await supabase
           .from('orders')
           .select('*')
@@ -46,10 +47,15 @@ export default function LanyardsManager() {
 
         if (error) {
           console.error('Error fetching orders:', error)
+          // If RLS error, try with service role or show message
+          if (error.message?.includes('recursion') || error.message?.includes('policy')) {
+            console.error('RLS Policy Error - Check Supabase policies')
+          }
         } else {
+          console.log(`Fetched ${data?.length || 0} orders from Supabase`)
           setOrders((data || []) as LanyardOrder[])
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error:', err)
       } finally {
         setLoading(false)
