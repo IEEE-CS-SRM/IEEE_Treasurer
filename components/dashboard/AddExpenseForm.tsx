@@ -245,7 +245,7 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
               </label>
               <select
                 value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value as ExpenseStatus })}
                 required
                 style={{
                   width: '100%',
