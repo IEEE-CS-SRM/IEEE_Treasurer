@@ -22,53 +22,52 @@ export default function AutoRefreshTransactions({
   const [orders, setOrders] = useState(initialOrders)
   const [isLoading, setIsLoading] = useState(false)
 
-  useEffect(() => {
+  const fetchData = async () => {
     const supabase = createClient()
-    
-    const fetchData = async () => {
-      setIsLoading(true)
-      try {
-        // Fetch expenses
-        const { data: expensesData, error: expensesError } = await supabase
-          .from('expenses')
-          .select(`
-            *,
-            profiles:submitted_by(full_name, email)
-          `)
-          .order('created_at', { ascending: false })
-          .limit(10)
+    setIsLoading(true)
+    try {
+      // Fetch expenses
+      const { data: expensesData, error: expensesError } = await supabase
+        .from('expenses')
+        .select(`
+          *,
+          profiles:submitted_by(full_name, email)
+        `)
+        .order('created_at', { ascending: false })
+        .limit(10)
 
-        if (!expensesError && expensesData) {
-          setExpenses(expensesData.map(exp => ({
-            ...exp,
-            profiles: exp.profiles || { full_name: exp.paid_by || 'Unknown', email: '' },
-          })))
-        }
-
-        // Fetch orders
-        const { data: ordersData, error: ordersError } = await supabase
-          .from('orders')
-          .select(`
-            *,
-            profiles:created_by(full_name, email),
-            is_core_team
-          `)
-          .order('created_at', { ascending: false })
-          .limit(10)
-
-        if (!ordersError && ordersData) {
-          setOrders(ordersData.map(ord => ({
-            ...ord,
-            profiles: ord.profiles || { full_name: 'Unknown', email: '' },
-          })))
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error)
-      } finally {
-        setIsLoading(false)
+      if (!expensesError && expensesData) {
+        setExpenses(expensesData.map(exp => ({
+          ...exp,
+          profiles: exp.profiles || { full_name: exp.paid_by || 'Unknown', email: '' },
+        })))
       }
-    }
 
+      // Fetch orders
+      const { data: ordersData, error: ordersError } = await supabase
+        .from('orders')
+        .select(`
+          *,
+          profiles:created_by(full_name, email),
+          is_core_team
+        `)
+        .order('created_at', { ascending: false })
+        .limit(10)
+
+      if (!ordersError && ordersData) {
+        setOrders(ordersData.map(ord => ({
+          ...ord,
+          profiles: ord.profiles || { full_name: 'Unknown', email: '' },
+        })))
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
     // Fetch immediately on mount
     fetchData()
 
