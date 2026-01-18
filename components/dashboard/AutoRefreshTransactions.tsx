@@ -31,7 +31,10 @@ export default function AutoRefreshTransactions({
         // Fetch expenses
         const { data: expensesData, error: expensesError } = await supabase
           .from('expenses')
-          .select('*, profiles!expenses_submitted_by_fkey(full_name, email)')
+          .select(`
+            *,
+            profiles:submitted_by(full_name, email)
+          `)
           .order('created_at', { ascending: false })
           .limit(10)
 

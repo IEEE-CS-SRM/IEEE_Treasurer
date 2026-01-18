@@ -22,12 +22,15 @@ export default async function HomePage() {
       // Fetch expenses
       const { data: expensesData, error: expensesError } = await supabase
         .from('expenses')
-        .select('*, profiles!expenses_submitted_by_fkey(full_name, email)')
+        .select(`
+          *,
+          profiles:submitted_by(full_name, email)
+        `)
         .order('created_at', { ascending: false })
         .limit(10)
 
       if (expensesError) {
-        console.error('Error fetching expenses:', expensesError)
+        console.error('Error fetching expenses:', JSON.stringify(expensesError, null, 2))
       } else if (expensesData && expensesData.length > 0) {
         expenses = expensesData.map((exp: any) => ({
           ...exp,
@@ -41,11 +44,15 @@ export default async function HomePage() {
       // Fetch orders (get all lanyard orders for financial summary)
       const { data: ordersData, error: ordersError } = await supabase
         .from('orders')
-        .select('*, profiles!orders_created_by_fkey(full_name, email)')
+        .select(`
+          *,
+          profiles:created_by(full_name, email),
+          is_core_team
+        `)
         .order('created_at', { ascending: false })
 
       if (ordersError) {
-        console.error('Error fetching orders:', ordersError)
+        console.error('Error fetching orders:', JSON.stringify(ordersError, null, 2))
       } else if (ordersData && ordersData.length > 0) {
         orders = ordersData.map((ord: any) => ({
           ...ord,
