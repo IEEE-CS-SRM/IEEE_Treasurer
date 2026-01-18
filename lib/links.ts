@@ -1,160 +1,164 @@
 // IEEE Important Links Database
-// Update this file to add/modify links
+// All IEEE Links - Updated
 
 export interface LinkItem {
   id: string
   title: string
   url: string
   description?: string
-  category: 'Resources' | 'Official' | 'Membership' | 'Events' | 'Tools' | 'Social'
+  category: 'Main' | 'Drive' | 'Canva' | 'Figma' | 'Forms'
 }
 
 export const importantLinks: LinkItem[] = [
-  // Resources
+  // Main Links
   {
     id: '1',
-    title: 'All IEEE Links - Updated Live',
-    url: 'https://docs.google.com/document/d/1z6SEAJaOig3UJv4oAEyZLOMWeFZABHMbIbGcwJg8ciY/edit?usp=sharing',
-    description: 'Comprehensive list of all IEEE links and resources',
-    category: 'Resources',
+    title: 'IEEE LinkTree',
+    url: 'https://linktr.ee/IEEE_CS_SRMIST',
+    description: 'All IEEE CS SRM links in one place',
+    category: 'Main',
   },
   {
     id: '2',
-    title: 'IEEE Xplore Digital Library',
-    url: 'https://ieeexplore.ieee.org',
-    description: 'Access to IEEE publications, journals, and research papers',
-    category: 'Resources',
+    title: 'IEEE Website',
+    url: 'https://www.ieeecssrm.in',
+    description: 'Official IEEE CS SRM website',
+    category: 'Main',
   },
   {
     id: '3',
-    title: 'IEEE Standards',
-    url: 'https://standards.ieee.org',
-    description: 'IEEE standards and technical specifications',
-    category: 'Resources',
+    title: 'HIZE 2026 Website',
+    url: 'https://hize2026.ieeecssrm.in',
+    description: 'HIZE 2026 event website',
+    category: 'Main',
   },
   {
     id: '4',
-    title: 'IEEE Spectrum',
-    url: 'https://spectrum.ieee.org',
-    description: 'IEEE\'s flagship magazine covering technology and innovation',
-    category: 'Resources',
+    title: 'Notion Invite',
+    url: 'https://www.notion.so/invite/5906b839398d264d981a80abe7c826e4bc5fc9e1',
+    description: 'IEEE CS SRM Notion workspace',
+    category: 'Main',
   },
-  
-  // Official
+
+  // Drive Links
   {
     id: '5',
-    title: 'IEEE Computer Society SRM',
-    url: 'https://ieeecssrm.in',
-    description: 'Official IEEE CS SRM website',
-    category: 'Official',
+    title: 'Team Pics',
+    url: 'https://drive.google.com/drive/folders/Profile_Pic_Folder',
+    description: 'Team profile pictures folder',
+    category: 'Drive',
   },
   {
     id: '6',
-    title: 'IEEE Official Website',
-    url: 'https://www.ieee.org',
-    description: 'Main IEEE organization website',
-    category: 'Official',
+    title: 'HIZE 2026 QRs',
+    url: 'https://drive.google.com/drive/folders/HIZE_2026_QRs',
+    description: 'HIZE 2026 QR codes',
+    category: 'Drive',
   },
   {
     id: '7',
-    title: 'IEEE Computer Society',
-    url: 'https://www.computer.org',
-    description: 'Official IEEE Computer Society website',
-    category: 'Official',
+    title: 'IEEE Old Files',
+    url: 'https://drive.google.com/drive/folders/IEEE',
+    description: 'Archive of IEEE old files',
+    category: 'Drive',
   },
   {
     id: '8',
-    title: 'IEEE India Council',
-    url: 'https://www.ieee.org.in',
-    description: 'IEEE India Council official website',
-    category: 'Official',
+    title: 'IEEE Events MediaBase',
+    url: 'https://drive.google.com/drive/folders/IEEE_Events_MediaBase',
+    description: 'Media files for IEEE events',
+    category: 'Drive',
   },
-  
-  // Membership
   {
     id: '9',
-    title: 'IEEE Membership Portal',
-    url: 'https://www.ieee.org/membership',
-    description: 'IEEE membership management and benefits portal',
-    category: 'Membership',
+    title: 'Team Member Pics For WebPage & PPT',
+    url: 'https://drive.google.com/drive/folders/PHOTOS_FOR_WEBSITE_PPT',
+    description: 'Team photos for website and presentations',
+    category: 'Drive',
   },
   {
     id: '10',
-    title: 'IEEE Collabratec',
-    url: 'https://ieee-collabratec.ieee.org',
-    description: 'IEEE professional networking and collaboration platform',
-    category: 'Membership',
+    title: 'QR Codes',
+    url: 'https://drive.google.com/drive/folders/QR_IEEE',
+    description: 'IEEE QR codes collection',
+    category: 'Drive',
   },
   {
     id: '11',
-    title: 'IEEE Student Membership',
-    url: 'https://www.ieee.org/membership/students',
-    description: 'Student membership information and benefits',
-    category: 'Membership',
+    title: 'Printables',
+    url: 'https://drive.google.com/drive/folders/Printable_Files_IEEE_Inauguration_2025',
+    description: 'Printable files for IEEE Inauguration 2025',
+    category: 'Drive',
   },
   {
     id: '12',
-    title: 'IEEE Membership Renewal',
-    url: 'https://www.ieee.org/membership/renew',
-    description: 'Renew your IEEE membership',
-    category: 'Membership',
+    title: 'IEEE Bills',
+    url: 'https://drive.google.com/drive/folders/IEEE_Bills',
+    description: 'IEEE bills and financial documents',
+    category: 'Drive',
   },
-  
-  // Events
+
+  // Canva Links
   {
     id: '13',
-    title: 'IEEE Events',
-    url: 'https://www.ieee.org/conferences',
-    description: 'Find and register for IEEE conferences and events',
-    category: 'Events',
+    title: 'HIZE 2026 Brochure',
+    url: 'https://www.canva.com/design/DAG9QoP3CUU/Qky66K9CFmS5l3OfUnDlgw/edit',
+    description: 'HIZE 2026 event brochure design',
+    category: 'Canva',
   },
   {
     id: '14',
-    title: 'IEEE Webinars',
-    url: 'https://www.ieee.org/education/webinars',
-    description: 'Access IEEE webinars and online learning',
-    category: 'Events',
+    title: 'Poster Templates',
+    url: 'https://www.canva.com/design/DAGyAbwJvRA/e-vEmSD8aCOviuvStl1UCQ/edit',
+    description: 'IEEE poster design templates',
+    category: 'Canva',
   },
-  
-  // Tools
   {
     id: '15',
-    title: 'IEEE Author Center',
-    url: 'https://www.ieee.org/publications/authors',
-    description: 'Resources for IEEE authors and publication guidelines',
-    category: 'Tools',
+    title: 'PPT For IEEE CS Inauguration',
+    url: 'https://www.canva.com/design/DAGyHErqsgs/Rx_a4_gkLX52spqYSrDPiA/edit?utm_content=DAGyHErqsgs&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton',
+    description: 'IEEE CS Inauguration presentation',
+    category: 'Canva',
   },
   {
     id: '16',
-    title: 'IEEE Citation Reference',
-    url: 'https://www.ieee.org/content/dam/ieee-org/ieee/web/org/pubs/citation-ref.pdf',
-    description: 'IEEE citation format reference guide',
-    category: 'Tools',
+    title: 'Student Member Brochure',
+    url: 'https://www.canva.com/design/DAGbJCv-ECs/D1UAlx-xtAVUaics7NDURg/edit',
+    description: 'Student membership brochure design',
+    category: 'Canva',
   },
-  
-  // Social
+
+  // Figma Links
   {
     id: '17',
-    title: 'IEEE LinkedIn',
-    url: 'https://www.linkedin.com/company/ieee',
-    description: 'IEEE official LinkedIn page',
-    category: 'Social',
+    title: 'Designs',
+    url: 'https://www.figma.com/@ieeecssrm',
+    description: 'IEEE CS SRM design files',
+    category: 'Figma',
   },
+
+  // Google Forms
   {
     id: '18',
-    title: 'IEEE Twitter',
-    url: 'https://twitter.com/IEEEorg',
-    description: 'IEEE official Twitter account',
-    category: 'Social',
+    title: 'IEEE CS Inauguration Feedback Form',
+    url: 'https://docs.google.com/forms/d/1b1RAmkBjXzoJKMYTaGq6DYzWRTnzIkykrIh6UwzoI5M/edit',
+    description: 'Feedback form for IEEE CS Inauguration',
+    category: 'Forms',
+  },
+  {
+    id: '19',
+    title: 'IEEE CS Recruitment Form',
+    url: 'https://docs.google.com/forms/u/1/d/e/1FAIpQLScFjEw3ORtEOLjOZJ4MERI1WmEyvb1INJjG4K96dpFvveZVVA/viewform?usp=send_form',
+    description: 'Recruitment form for IEEE CS SRM',
+    category: 'Forms',
   },
 ]
 
 // Category display order
 export const categoryOrder: LinkItem['category'][] = [
-  'Resources',
-  'Official',
-  'Membership',
-  'Events',
-  'Tools',
-  'Social',
+  'Main',
+  'Drive',
+  'Canva',
+  'Figma',
+  'Forms',
 ]
