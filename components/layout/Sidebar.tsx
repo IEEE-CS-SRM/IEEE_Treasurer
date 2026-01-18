@@ -81,6 +81,7 @@ const useIsMobile = () => {
 
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', path: '/' },
+  { id: 'lanyards', label: 'Lanyards', path: '/lanyards' },
   { id: 'validator', label: 'IEEE Validator', path: '/validator' },
 ]
 
