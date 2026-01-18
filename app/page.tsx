@@ -28,7 +28,7 @@ export default async function HomePage() {
       if (expensesError) {
         console.error('Error fetching expenses:', expensesError)
       } else if (expensesData && expensesData.length > 0) {
-        expenses = expensesData.map(exp => ({
+        expenses = expensesData.map((exp: any) => ({
           ...exp,
           profiles: exp.profiles || { full_name: exp.paid_by || 'Unknown', email: '' },
         }))
@@ -47,7 +47,7 @@ export default async function HomePage() {
       if (ordersError) {
         console.error('Error fetching orders:', ordersError)
       } else if (ordersData && ordersData.length > 0) {
-        orders = ordersData.map(ord => ({
+        orders = ordersData.map((ord: any) => ({
           ...ord,
           profiles: ord.profiles || { full_name: 'Unknown', email: '' },
         }))
