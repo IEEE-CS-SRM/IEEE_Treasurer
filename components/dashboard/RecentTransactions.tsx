@@ -22,6 +22,7 @@ interface RecentTransactionsProps {
   expenses: (Expense & { profiles?: { full_name: string; email: string } | null })[]
   orders: (Order & { profiles?: { full_name: string; email: string } | null })[]
   userRole?: UserRole
+  onRefresh?: () => void
 }
 
 export default function RecentTransactions({ expenses, orders, userRole }: RecentTransactionsProps) {
