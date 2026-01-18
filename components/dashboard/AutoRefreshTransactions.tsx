@@ -48,7 +48,11 @@ export default function AutoRefreshTransactions({
         // Fetch orders
         const { data: ordersData, error: ordersError } = await supabase
           .from('orders')
-          .select('*, profiles!orders_created_by_fkey(full_name, email)')
+          .select(`
+            *,
+            profiles:created_by(full_name, email),
+            is_core_team
+          `)
           .order('created_at', { ascending: false })
           .limit(10)
 
