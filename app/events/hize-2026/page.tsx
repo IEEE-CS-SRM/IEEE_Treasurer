@@ -1,6 +1,7 @@
 import Header from '@/components/layout/Header'
 import LayoutWrapper from '@/components/layout/LayoutWrapper'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
+import HIZE2026Settlements from '@/components/events/HIZE2026Settlements'
 
 export default function HIZE2026Page() {
   return (
@@ -33,23 +34,11 @@ export default function HIZE2026Page() {
                   color: 'var(--text-secondary)',
                   fontSize: '14px',
                 }}>
-                  Event details and information
+                  Event settlements and transactions
                 </p>
               </div>
 
-              <div style={{
-                background: 'var(--card-bg)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '8px',
-                padding: '24px',
-              }}>
-                <p style={{
-                  color: 'var(--text-secondary)',
-                  fontSize: '14px',
-                }}>
-                  HIZE 2026 event page content will be displayed here.
-                </p>
-              </div>
+              <HIZE2026Settlements />
             </div>
           </main>
         </LayoutWrapper>

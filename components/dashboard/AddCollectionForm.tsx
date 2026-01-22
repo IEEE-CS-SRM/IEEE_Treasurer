@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import type { ExpenseCategory, PaymentMode } from '@/lib/types'
 
 interface AddCollectionFormProps {
   onSuccess: () => void
@@ -10,13 +11,12 @@ interface AddCollectionFormProps {
 export default function AddCollectionForm({ onSuccess, onCancel }: AddCollectionFormProps) {
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
-    item_name: '',
-    quantity: '1',
-    vendor_name: 'IEEE CS SRM',
-    cost_per_unit: '',
-    paid_by_name: '',
-    paid_by_email: '',
+    category: 'misc' as ExpenseCategory,
+    amount: '',
+    date: new Date().toISOString().split('T')[0],
+    payment_mode: 'upi' as PaymentMode,
     description: '',
+    paid_by: '',
   })
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -24,15 +24,18 @@ export default function AddCollectionForm({ onSuccess, onCancel }: AddCollection
     setLoading(true)
 
     try {
-      const response = await fetch('/api/orders', {
+      const response = await fetch('/api/expenses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...formData,
-          quantity: parseInt(formData.quantity),
-          cost_per_unit: parseFloat(formData.cost_per_unit),
-          status: 'delivered',
-          payment_status: 'VERIFIED',
+          category: 'misc', // Default category
+          amount: parseFloat(formData.amount),
+          date: formData.date,
+          payment_mode: 'upi', // Default payment mode
+          description: formData.description || null,
+          paid_by: formData.paid_by || 'Unknown',
+          transaction_type: 'collection', // Mark as collection
+          status: 'approved', // Collections are approved by default
         }),
       })
 
@@ -71,36 +74,7 @@ export default function AddCollectionForm({ onSuccess, onCancel }: AddCollection
           gridTemplateColumns: 'repeat(2, 1fr)',
           gap: '16px',
           marginBottom: '16px',
-        }}>
-          <div style={{ gridColumn: '1 / -1' }}>
-            <label style={{
-              display: 'block',
-              fontSize: '12px',
-              marginBottom: '8px',
-              color: 'var(--text-secondary)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}>
-              Item Name *
-            </label>
-            <input
-              type="text"
-              value={formData.item_name}
-              onChange={(e) => setFormData({ ...formData, item_name: e.target.value })}
-              required
-              placeholder="e.g., Lanyard Collection, Event Registration, etc."
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '6px',
-                color: 'var(--text-primary)',
-                fontSize: '14px',
-                fontFamily: "'Space Grotesk', system-ui, sans-serif",
-              }}
-            />
-          </div>
+        }} className="form-grid-responsive">
           <div>
             <label style={{
               display: 'block',
@@ -110,42 +84,13 @@ export default function AddCollectionForm({ onSuccess, onCancel }: AddCollection
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
             }}>
-              Quantity *
-            </label>
-            <input
-              type="number"
-              min="1"
-              value={formData.quantity}
-              onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-              required
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '6px',
-                color: 'var(--text-primary)',
-                fontSize: '14px',
-                fontFamily: "'Space Grotesk', system-ui, sans-serif",
-              }}
-            />
-          </div>
-          <div>
-            <label style={{
-              display: 'block',
-              fontSize: '12px',
-              marginBottom: '8px',
-              color: 'var(--text-secondary)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}>
-              Cost Per Unit (₹) *
+              Amount (₹) *
             </label>
             <input
               type="number"
               step="0.01"
-              value={formData.cost_per_unit}
-              onChange={(e) => setFormData({ ...formData, cost_per_unit: e.target.value })}
+              value={formData.amount}
+              onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
               required
               placeholder="0.00"
               style={{
@@ -155,7 +100,7 @@ export default function AddCollectionForm({ onSuccess, onCancel }: AddCollection
                 border: '1px solid var(--border-color)',
                 borderRadius: '6px',
                 color: 'var(--text-primary)',
-                fontSize: '14px',
+                fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
               }}
             />
@@ -169,13 +114,13 @@ export default function AddCollectionForm({ onSuccess, onCancel }: AddCollection
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
             }}>
-              Paid By (Name)
+              Date *
             </label>
             <input
-              type="text"
-              value={formData.paid_by_name}
-              onChange={(e) => setFormData({ ...formData, paid_by_name: e.target.value })}
-              placeholder="Name"
+              type="date"
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              required
               style={{
                 width: '100%',
                 padding: '10px 12px',
@@ -183,35 +128,7 @@ export default function AddCollectionForm({ onSuccess, onCancel }: AddCollection
                 border: '1px solid var(--border-color)',
                 borderRadius: '6px',
                 color: 'var(--text-primary)',
-                fontSize: '14px',
-                fontFamily: "'Space Grotesk', system-ui, sans-serif",
-              }}
-            />
-          </div>
-          <div>
-            <label style={{
-              display: 'block',
-              fontSize: '12px',
-              marginBottom: '8px',
-              color: 'var(--text-secondary)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}>
-              Paid By (Email)
-            </label>
-            <input
-              type="email"
-              value={formData.paid_by_email}
-              onChange={(e) => setFormData({ ...formData, paid_by_email: e.target.value })}
-              placeholder="email@example.com"
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '6px',
-                color: 'var(--text-primary)',
-                fontSize: '14px',
+                fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
               }}
             />
@@ -231,7 +148,7 @@ export default function AddCollectionForm({ onSuccess, onCancel }: AddCollection
               type="text"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Additional notes"
+              placeholder="What was this collection for?"
               style={{
                 width: '100%',
                 padding: '10px 12px',
@@ -239,7 +156,36 @@ export default function AddCollectionForm({ onSuccess, onCancel }: AddCollection
                 border: '1px solid var(--border-color)',
                 borderRadius: '6px',
                 color: 'var(--text-primary)',
-                fontSize: '14px',
+                fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
+                fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              }}
+            />
+          </div>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label style={{
+              display: 'block',
+              fontSize: '12px',
+              marginBottom: '8px',
+              color: 'var(--text-secondary)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+            }}>
+              Paid By *
+            </label>
+            <input
+              type="text"
+              value={formData.paid_by}
+              onChange={(e) => setFormData({ ...formData, paid_by: e.target.value })}
+              required
+              placeholder="Name of person who paid"
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                background: 'var(--bg-primary)',
+                border: '1px solid var(--border-color)',
+                borderRadius: '6px',
+                color: 'var(--text-primary)',
+                fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
               }}
             />

@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { formatCurrency, formatDate } from '@/lib/utils'
-import type { Expense, Order, UserRole } from '@/lib/types'
+import type { Expense, UserRole } from '@/lib/types'
 import AddExpenseForm from './AddExpenseForm'
 import AddCollectionForm from './AddCollectionForm'
+import { isHarshAgarwal } from '@/lib/auth-client'
 
 const ExpenseIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -13,7 +14,7 @@ const ExpenseIcon = () => (
   </svg>
 )
 
-const OrderIcon = () => (
+const CollectionIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
     <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -31,8 +32,7 @@ const TrashIcon = () => (
 )
 
 interface RecentTransactionsProps {
-  expenses: (Expense & { profiles?: { full_name: string; email: string } | null })[]
-  orders: (Order & { profiles?: { full_name: string; email: string } | null })[]
+  expenses: Expense[]
   userRole?: UserRole
   onRefresh?: () => void
 }
@@ -57,37 +57,43 @@ const SortArrowIcon = ({ direction }: { direction: 'asc' | 'desc' | null }) => {
   )
 }
 
-export default function RecentTransactions({ expenses, orders, userRole, onRefresh }: RecentTransactionsProps) {
+export default function RecentTransactions({ expenses, userRole, onRefresh }: RecentTransactionsProps) {
   const [showAddExpense, setShowAddExpense] = useState(false)
   const [showAddCollection, setShowAddCollection] = useState(false)
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
   const [sortColumn, setSortColumn] = useState<SortColumn>('date')
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
+  const [canEdit, setCanEdit] = useState(false)
 
-  // Combine transactions
-  const allTransactions = [
-    ...expenses.map(exp => ({
+  // Check if user is Harsh Agarwal (only one who can edit/delete)
+  useEffect(() => {
+    const checkEditAccess = async () => {
+      const isHarsh = await isHarshAgarwal()
+      setCanEdit(isHarsh)
+    }
+    checkEditAccess()
+  }, [])
+
+  // All transactions are expenses (simplified!)
+  // Ensure expenses is an array
+  if (!expenses || !Array.isArray(expenses)) {
+    expenses = []
+  }
+
+  const allTransactions = expenses.map(exp => {
+    const transactionType = (exp as any).transaction_type || 'expense'
+    return {
       id: exp.id,
-      type: 'expense' as const,
+      type: transactionType as 'expense' | 'collection',
       description: exp.description || 'N/A',
-      amount: -Number(exp.amount),
+      amount: transactionType === 'collection' ? Number(exp.amount) : -Number(exp.amount),
       date: exp.date,
       status: exp.status,
-      user: exp.profiles?.full_name || (exp as any).paid_by || 'Unknown',
+      user: exp.paid_by || 'Unknown',
       createdAt: exp.created_at,
       expenseData: exp, // Store full expense data for editing
-    })),
-    ...orders.map(ord => ({
-      id: ord.id,
-      type: 'order' as const,
-      description: `${ord.item_name} (${ord.quantity}x)`,
-      amount: Number(ord.total_cost),
-      date: ord.expected_delivery_date || ord.created_at.split('T')[0],
-      status: ord.status,
-      user: ord.profiles?.full_name || 'Unknown',
-      createdAt: ord.created_at,
-    })),
-  ]
+    }
+  })
 
   // Sort transactions based on sort column and direction
   const transactions = [...allTransactions].sort((a, b) => {
@@ -211,7 +217,8 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
         }}>
           All Transactions
         </h3>
-        <div style={{ display: 'flex', gap: '12px' }}>
+        {canEdit && (
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <button
             onClick={() => {
               setShowAddExpense(!showAddExpense)
@@ -251,6 +258,7 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
             {showAddCollection ? 'Cancel' : '+ Add Collection'}
           </button>
         </div>
+        )}
       </div>
 
       {showAddExpense && !editingExpense && (
@@ -260,6 +268,16 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
             onRefresh?.()
           }}
           onCancel={() => setShowAddExpense(false)}
+        />
+      )}
+
+      {showAddCollection && !editingExpense && (
+        <AddCollectionForm
+          onSuccess={() => {
+            setShowAddCollection(false)
+            onRefresh?.()
+          }}
+          onCancel={() => setShowAddCollection(false)}
         />
       )}
 
@@ -274,23 +292,14 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
         />
       )}
 
-      {showAddCollection && (
-        <AddCollectionForm
-          onSuccess={() => {
-            setShowAddCollection(false)
-            onRefresh?.()
-          }}
-          onCancel={() => setShowAddCollection(false)}
-        />
-      )}
 
-      <div style={{
-        background: 'var(--card-bg)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '8px',
-        padding: '24px',
-      }}>
-      <div style={{ overflowX: 'auto' }}>
+        <div style={{
+          background: 'var(--card-bg)',
+          border: '1px solid var(--border-color)',
+          borderRadius: '8px',
+          padding: '24px',
+        }}>
+        <div style={{ overflowX: 'auto' }} className="table-responsive">
         <table style={{ width: '100%' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
@@ -302,6 +311,9 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
+                width: '80px',
+                minWidth: '80px',
+                maxWidth: '80px',
               }}>Type</th>
               <th 
                 onClick={() => handleSort('description')}
@@ -315,6 +327,9 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
                   letterSpacing: '0.05em',
                   cursor: 'pointer',
                   userSelect: 'none',
+                  width: '300px',
+                  minWidth: '300px',
+                  maxWidth: '300px',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = 'var(--text-primary)'
@@ -454,7 +469,12 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
                   e.currentTarget.style.background = 'transparent'
                 }}
               >
-                <td style={{ padding: '12px 16px' }}>
+                <td style={{ 
+                  padding: '12px 16px',
+                  width: '80px',
+                  minWidth: '80px',
+                  maxWidth: '80px',
+                }}>
                   <div style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -462,21 +482,31 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
                     width: '28px',
                     height: '28px',
                     borderRadius: '6px',
-                    background: 'var(--bg-secondary)',
-                    color: 'var(--text-secondary)',
+                    background: txn.type === 'collection' ? 'rgba(74, 222, 128, 0.1)' : 'var(--bg-secondary)',
+                    color: txn.type === 'collection' ? '#4ade80' : 'var(--text-secondary)',
                   }}>
-                    {txn.type === 'expense' ? <ExpenseIcon /> : <OrderIcon />}
+                    {txn.type === 'collection' ? <CollectionIcon /> : <ExpenseIcon />}
                   </div>
                 </td>
-                <td style={{ padding: '12px 16px', color: 'var(--text-primary)' }}>
+                <td style={{ 
+                  padding: '12px 16px', 
+                  color: 'var(--text-primary)',
+                  width: '300px',
+                  minWidth: '300px',
+                  maxWidth: '300px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}>
                   {txn.description}
                 </td>
                 <td style={{
                   padding: '12px 16px',
                   fontWeight: 500,
-                  color: txn.amount < 0 ? '#ff6b6b' : '#4ade80',
+                  color: txn.type === 'collection' ? '#4ade80' : '#ff6b6b',
+                  whiteSpace: 'nowrap',
                 }}>
-                  {txn.amount < 0 ? '-' : '+'}{formatCurrency(Math.abs(txn.amount))}
+                  {txn.type === 'collection' ? '+' : '-'}{formatCurrency(Math.abs(txn.amount))}
                 </td>
                 <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>
                   {formatDate(txn.date)}
@@ -500,65 +530,67 @@ export default function RecentTransactions({ expenses, orders, userRole, onRefre
                 }}>
                   {txn.user}
                 </td>
-                <td style={{ padding: '12px 16px', textAlign: 'center' }}>
-                  {txn.type === 'expense' && txn.expenseData && (
-                    <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
-                      <button
-                        onClick={() => {
-                          setEditingExpense(txn.expenseData as Expense)
-                          setShowAddExpense(false)
-                          setShowAddCollection(false)
-                        }}
-                        style={{
-                          padding: '6px 12px',
-                          background: 'transparent',
-                          border: '1px solid var(--border-color)',
-                          borderRadius: '6px',
-                          color: 'var(--text-secondary)',
-                          fontSize: '12px',
-                          cursor: 'pointer',
-                          fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.borderColor = 'var(--border-hover)'
-                          e.currentTarget.style.color = 'var(--text-primary)'
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.borderColor = 'var(--border-color)'
-                          e.currentTarget.style.color = 'var(--text-secondary)'
-                        }}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDelete(txn.id, txn.type)}
-                        style={{
-                          padding: '6px 12px',
-                          background: 'transparent',
-                          border: '1px solid #ef4444',
-                          borderRadius: '6px',
-                          color: '#ef4444',
-                          fontSize: '12px',
-                          cursor: 'pointer',
-                          fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'
-                          e.currentTarget.style.borderColor = '#dc2626'
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'transparent'
-                          e.currentTarget.style.borderColor = '#ef4444'
-                        }}
-                      >
-                        <TrashIcon />
-                      </button>
-                    </div>
-                  )}
-                </td>
+                {canEdit && (
+                  <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                    {txn.expenseData && (
+                      <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
+                        <button
+                          onClick={() => {
+                            setEditingExpense(txn.expenseData as Expense)
+                            setShowAddExpense(false)
+                            setShowAddCollection(false)
+                          }}
+                          style={{
+                            padding: '6px 12px',
+                            background: 'transparent',
+                            border: '1px solid var(--border-color)',
+                            borderRadius: '6px',
+                            color: 'var(--text-secondary)',
+                            fontSize: '12px',
+                            cursor: 'pointer',
+                            fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.borderColor = 'var(--border-hover)'
+                            e.currentTarget.style.color = 'var(--text-primary)'
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.borderColor = 'var(--border-color)'
+                            e.currentTarget.style.color = 'var(--text-secondary)'
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(txn.id)}
+                          style={{
+                            padding: '6px 12px',
+                            background: 'transparent',
+                            border: '1px solid #ef4444',
+                            borderRadius: '6px',
+                            color: '#ef4444',
+                            fontSize: '12px',
+                            cursor: 'pointer',
+                            fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'
+                            e.currentTarget.style.borderColor = '#dc2626'
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'transparent'
+                            e.currentTarget.style.borderColor = '#ef4444'
+                          }}
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

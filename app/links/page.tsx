@@ -14,7 +14,7 @@ export default function LinksPage() {
         <Header />
         <LayoutWrapper>
           <main style={{
-            padding: '20px 20px 20px 40px',
+            padding: '20px',
             maxWidth: '1400px',
             margin: '0 auto',
           }}>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getLoggedInName, logout } from '@/lib/auth-client'
-import { getMemberByName, COMMITTEE_MEMBERS } from '@/lib/committee'
+import { getMemberByName } from '@/lib/committee'
 
 export default function UserSection() {
   const router = useRouter()
@@ -11,11 +11,14 @@ export default function UserSection() {
   const [member, setMember] = useState<ReturnType<typeof getMemberByName>>(undefined)
 
   useEffect(() => {
-    const name = getLoggedInName()
-    setLoggedInName(name)
-    if (name) {
-      setMember(getMemberByName(name))
+    const updateName = async () => {
+      const name = await getLoggedInName()
+      setLoggedInName(name)
+      if (name && typeof name === 'string') {
+        setMember(getMemberByName(name))
+      }
     }
+    updateName()
   }, [])
 
   const handleLogout = () => {
@@ -77,7 +80,7 @@ export default function UserSection() {
               </div>
             </div>
 
-            {loggedInName && loggedInName.toLowerCase() === 'harsh agarwal' && (
+            {loggedInName && typeof loggedInName === 'string' && loggedInName.toLowerCase() === 'harsh agarwal' && (
               <>
                 <div style={{ marginBottom: '20px' }}>
                   <label style={{
@@ -178,116 +181,6 @@ export default function UserSection() {
         >
           Logout
         </button>
-      </div>
-
-      <div style={{
-        background: 'var(--card-bg)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '8px',
-        padding: '24px',
-      }}>
-        <h2 style={{
-          fontSize: '18px',
-          fontWeight: 600,
-          color: 'var(--text-primary)',
-          marginBottom: '20px',
-          fontFamily: "'Space Grotesk', system-ui, sans-serif",
-        }}>
-          Committee Members
-        </h2>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                <th style={{
-                  textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Name</th>
-                <th style={{
-                  textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>Position</th>
-                {loggedInName && loggedInName.toLowerCase() === 'harsh agarwal' && (
-                  <>
-                    <th style={{
-                      textAlign: 'left',
-                      padding: '12px 16px',
-                      fontSize: '12px',
-                      fontWeight: 500,
-                      color: 'var(--text-secondary)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                    }}>Email</th>
-                    <th style={{
-                      textAlign: 'left',
-                      padding: '12px 16px',
-                      fontSize: '12px',
-                      fontWeight: 500,
-                      color: 'var(--text-secondary)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                    }}>RA Number</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {COMMITTEE_MEMBERS.map((member) => (
-                <tr
-                  key={member.name}
-                  style={{
-                    borderBottom: '1px solid var(--border-color)',
-                    transition: 'background 0.2s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'var(--bg-secondary)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'transparent'
-                  }}
-                >
-                  <td style={{
-                    padding: '12px 16px',
-                    color: 'var(--text-primary)',
-                    fontSize: '14px',
-                    fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                  }}>{member.name}</td>
-                  <td style={{
-                    padding: '12px 16px',
-                    color: 'var(--text-primary)',
-                    fontSize: '14px',
-                    fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                  }}>{member.position}</td>
-                  {loggedInName && loggedInName.toLowerCase() === 'harsh agarwal' && (
-                    <>
-                      <td style={{
-                        padding: '12px 16px',
-                        color: 'var(--text-secondary)',
-                        fontSize: '14px',
-                      }}>{member.email}</td>
-                      <td style={{
-                        padding: '12px 16px',
-                        color: 'var(--text-secondary)',
-                        fontSize: '14px',
-                        fontFamily: 'monospace',
-                      }}>{member.raNumber}</td>
-                    </>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
     </div>
   )

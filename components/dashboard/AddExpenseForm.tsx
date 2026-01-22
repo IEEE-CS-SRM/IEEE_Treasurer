@@ -50,17 +50,19 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
         date: formData.date,
         description: formData.description || null,
         paid_by: formData.paid_by || null,
+        category: 'misc', // Default category
+        payment_mode: 'upi', // Default payment mode
       }
 
-      // Only include category and payment_mode when adding (not editing)
-      if (!isEditing) {
-        requestBody.category = formData.category
-        requestBody.payment_mode = formData.payment_mode
-      }
-
-      // Only include status when editing
-      if (isEditing && formData.status) {
-        requestBody.status = formData.status
+      // Preserve transaction_type when editing (important for collections!)
+      if (isEditing && expense) {
+        const transactionType = (expense as any).transaction_type
+        if (transactionType) {
+          requestBody.transaction_type = transactionType
+        }
+        if (formData.status) {
+          requestBody.status = formData.status
+        }
       }
 
       const response = await fetch(url, {
@@ -104,42 +106,7 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
           gridTemplateColumns: 'repeat(2, 1fr)',
           gap: '16px',
           marginBottom: '16px',
-        }}>
-          {!isEditing && (
-            <div>
-              <label style={{
-                display: 'block',
-                fontSize: '12px',
-                marginBottom: '8px',
-                color: 'var(--text-secondary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}>
-                Category *
-              </label>
-              <select
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value as ExpenseCategory })}
-                required
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '6px',
-                  color: 'var(--text-primary)',
-                  fontSize: '14px',
-                  fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                }}
-              >
-                <option value="food">Food</option>
-                <option value="printing">Printing</option>
-                <option value="travel">Travel</option>
-                <option value="events">Events</option>
-                <option value="misc">Misc</option>
-              </select>
-            </div>
-          )}
+        }} className="form-grid-responsive">
           <div>
             <label style={{
               display: 'block',
@@ -167,7 +134,9 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
                 color: 'var(--text-primary)',
                 fontSize: '14px',
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                MozAppearance: 'textfield',
               }}
+              onWheel={(e) => (e.target as HTMLElement).blur()}
             />
           </div>
           <div>
@@ -193,44 +162,11 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
                 border: '1px solid var(--border-color)',
                 borderRadius: '6px',
                 color: 'var(--text-primary)',
-                fontSize: '14px',
+                fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
               }}
             />
           </div>
-          {!isEditing && (
-            <div>
-              <label style={{
-                display: 'block',
-                fontSize: '12px',
-                marginBottom: '8px',
-                color: 'var(--text-secondary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}>
-                Payment Mode *
-              </label>
-              <select
-                value={formData.payment_mode}
-                onChange={(e) => setFormData({ ...formData, payment_mode: e.target.value as PaymentMode })}
-                required
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '6px',
-                  color: 'var(--text-primary)',
-                  fontSize: '14px',
-                  fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                }}
-              >
-                <option value="cash">Cash</option>
-                <option value="upi">UPI</option>
-                <option value="bank">Bank</option>
-              </select>
-            </div>
-          )}
           {isEditing && (
             <div>
               <label style={{
@@ -254,7 +190,7 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
                   border: '1px solid var(--border-color)',
                   borderRadius: '6px',
                   color: 'var(--text-primary)',
-                  fontSize: '14px',
+                  fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                   fontFamily: "'Space Grotesk', system-ui, sans-serif",
                 }}
               >
@@ -287,7 +223,7 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
                 border: '1px solid var(--border-color)',
                 borderRadius: '6px',
                 color: 'var(--text-primary)',
-                fontSize: '14px',
+                fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
               }}
             />
@@ -315,7 +251,7 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
                 border: '1px solid var(--border-color)',
                 borderRadius: '6px',
                 color: 'var(--text-primary)',
-                fontSize: '14px',
+                fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
               }}
             />

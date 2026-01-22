@@ -60,6 +60,16 @@ const icons = {
       <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
     </svg>
   ),
+  lanyard: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="6" y="2" width="12" height="16" rx="2" ry="2"></rect>
+      <path d="M12 6v4"></path>
+      <path d="M12 12h.01"></path>
+      <path d="M8 20h8"></path>
+      <path d="M10 20v-2"></path>
+      <path d="M14 20v-2"></path>
+    </svg>
+  ),
   reports: (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -95,7 +105,8 @@ const useIsMobile = () => {
 
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', path: '/' },
-  { id: 'members', label: 'Members', path: '/members' },
+  { id: 'members', label: 'Team', path: '/members' },
+  { id: 'lanyard', label: 'Lanyard', path: '/lanyard' },
   { id: 'links', label: 'Important Links', path: '/links' },
   { id: 'validator', label: 'IEEE Validator', path: '/validator' },
 ]

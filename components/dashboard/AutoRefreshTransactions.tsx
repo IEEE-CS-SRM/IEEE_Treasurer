@@ -5,63 +5,45 @@ import { createClient } from '@/lib/supabase/client'
 import RecentTransactions from './RecentTransactions'
 import UserTotals from './UserTotals'
 import TreasuryBox from './TreasuryBox'
-import type { Expense, Order, UserRole } from '@/lib/types'
+import type { Expense, UserRole } from '@/lib/types'
+import type { AcademicYear } from '@/lib/utils'
+import { filterExpensesByYear } from '@/lib/utils'
 
 interface AutoRefreshTransactionsProps {
-  initialExpenses: (Expense & { profiles?: { full_name: string; email: string } | null })[]
-  initialOrders: (Order & { profiles?: { full_name: string; email: string } | null })[]
+  initialExpenses: Expense[]
   userRole: UserRole
+  selectedYear?: AcademicYear
 }
 
 export default function AutoRefreshTransactions({
   initialExpenses,
-  initialOrders,
   userRole,
+  selectedYear = '2025-2026',
 }: AutoRefreshTransactionsProps) {
+  const [allExpenses, setAllExpenses] = useState(initialExpenses)
   const [expenses, setExpenses] = useState(initialExpenses)
-  const [orders, setOrders] = useState(initialOrders)
   const [isLoading, setIsLoading] = useState(false)
 
   const fetchData = async () => {
     const supabase = createClient()
     setIsLoading(true)
     try {
-      // Fetch expenses
+      // Fetch expenses (get all, no limit, no joins - simple!)
       const { data: expensesData, error: expensesError } = await supabase
         .from('expenses')
-        .select(`
-          *,
-          profiles:submitted_by(full_name, email)
-        `)
+        .select('*')
         .order('created_at', { ascending: false })
-        .limit(10)
 
       if (!expensesError && expensesData) {
-        setExpenses(expensesData.map(exp => ({
-          ...exp,
-          profiles: exp.profiles || { full_name: exp.paid_by || 'Unknown', email: '' },
-        })))
-      }
-
-      // Fetch orders/collections (skip if table doesn't exist)
-      const { data: ordersData, error: ordersError } = await supabase
-        .from('orders')
-        .select(`
-          *,
-          profiles:created_by(full_name, email),
-          is_core_team
-        `)
-        .order('created_at', { ascending: false })
-        .limit(10)
-
-      if (!ordersError && ordersData) {
-        setOrders(ordersData.map(ord => ({
-          ...ord,
-          profiles: ord.profiles || { full_name: 'Unknown', email: '' },
-        })))
-      } else if (ordersError && ordersError.code === 'PGRST205') {
-        // Table doesn't exist - keep using initial orders (mock data)
-        // This is expected if you're using a single table structure
+        const fetchedExpenses = Array.isArray(expensesData) ? expensesData : []
+        setAllExpenses(fetchedExpenses)
+        // Filter by selected year
+        const filtered = filterExpensesByYear(fetchedExpenses, selectedYear)
+        setExpenses(filtered)
+      } else if (expensesError) {
+        console.error('Error fetching expenses:', expensesError)
+        setAllExpenses([])
+        setExpenses([])
       }
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -69,6 +51,12 @@ export default function AutoRefreshTransactions({
       setIsLoading(false)
     }
   }
+
+  useEffect(() => {
+    // Filter expenses whenever selectedYear changes
+    const filtered = filterExpensesByYear(allExpenses, selectedYear)
+    setExpenses(filtered)
+  }, [selectedYear, allExpenses])
 
   useEffect(() => {
     // Fetch immediately on mount
@@ -95,14 +83,10 @@ export default function AutoRefreshTransactions({
           Updating...
         </div>
       )}
-      <TreasuryBox expenses={expenses} orders={orders} />
-      <UserTotals
-        expenses={expenses}
-        orders={orders}
-      />
+      <TreasuryBox expenses={expenses} />
+      <UserTotals expenses={expenses} />
       <RecentTransactions
         expenses={expenses}
-        orders={orders}
         userRole={userRole}
         onRefresh={fetchData}
       />

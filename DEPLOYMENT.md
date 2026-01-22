@@ -114,7 +114,7 @@ module.exports = {
     exec_mode: 'fork',
     env: {
       NODE_ENV: 'production',
-      PORT: 3002
+      PORT: 3404
     }
   }]
 }
@@ -142,7 +142,7 @@ server {
     server_name your-domain.com;  # or your VPS IP
 
     location / {
-        proxy_pass http://localhost:3002;
+        proxy_pass http://localhost:3404;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -200,7 +200,7 @@ sudo pm2 restart ieee-treasurer
 ### Application not starting
 - Check PM2 logs: `pm2 logs ieee-treasurer`
 - Verify environment variables are set correctly
-- Check if port 3002 is available: `sudo netstat -tlnp | grep 3002`
+- Check if port 3404 is available: `sudo netstat -tlnp | grep 3404`
 
 ### Nginx errors
 - Test Nginx config: `sudo nginx -t`

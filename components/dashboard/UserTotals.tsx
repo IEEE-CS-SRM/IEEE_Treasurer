@@ -1,11 +1,10 @@
 'use client'
 
 import { formatCurrency } from '@/lib/utils'
-import type { Expense, Order } from '@/lib/types'
+import type { Expense } from '@/lib/types'
 
 interface UserTotalsProps {
-  expenses: (Expense & { profiles?: { full_name: string; email: string } | null })[]
-  orders: (Order & { profiles?: { full_name: string; email: string } | null })[]
+  expenses: Expense[]
 }
 
 // Normalize user names (combine variations)
@@ -24,47 +23,43 @@ function normalizeUserName(name: string): string {
   return name.trim()
 }
 
-export default function UserTotals({ expenses, orders }: UserTotalsProps) {
-  // Calculate totals by user
-  const userTotals = new Map<string, { expenses: number; orders: number; total: number }>()
+export default function UserTotals({ expenses }: UserTotalsProps) {
+  // Calculate totals by user (expenses only - exclude collections!)
+  const userTotals = new Map<string, { expenses: number }>()
 
-  // Process expenses
+  // Process expenses (ensure expenses is an array)
+  if (!expenses || !Array.isArray(expenses)) {
+    return null
+  }
+
   expenses.forEach((exp) => {
-    const rawName = exp.profiles?.full_name || (exp as any).paid_by || 'Unknown'
+    const transactionType = (exp as any).transaction_type || 'expense'
+    
+    // Only count expenses (not collections) in user totals
+    if (transactionType === 'collection') {
+      return
+    }
+    
+    const rawName = exp.paid_by || 'Unknown'
     const userName = normalizeUserName(rawName)
     const amount = Number(exp.amount) || 0
     
     if (!userTotals.has(userName)) {
-      userTotals.set(userName, { expenses: 0, orders: 0, total: 0 })
+      userTotals.set(userName, { expenses: 0 })
     }
     
     const totals = userTotals.get(userName)!
     totals.expenses += amount
-    totals.total -= amount // Expenses are negative
   })
 
-  // Process orders
-  orders.forEach((ord) => {
-    const userName = ord.profiles?.full_name || 'Unknown'
-    const amount = Number(ord.total_cost) || 0
-    
-    if (!userTotals.has(userName)) {
-      userTotals.set(userName, { expenses: 0, orders: 0, total: 0 })
-    }
-    
-    const totals = userTotals.get(userName)!
-    totals.orders += amount
-    totals.total += amount // Orders are positive
-  })
-
-  // Convert to array, filter out Unknown entries, and sort by total (descending)
+  // Convert to array, filter out Unknown entries, and sort by expenses (descending)
   const sortedTotals = Array.from(userTotals.entries())
     .map(([name, totals]) => ({
       name,
-      ...totals,
+      expenses: totals.expenses,
     }))
     .filter((item) => item.name.toLowerCase() !== 'unknown')
-    .sort((a, b) => Math.abs(b.total) - Math.abs(a.total))
+    .sort((a, b) => b.expenses - a.expenses)
 
   if (sortedTotals.length === 0) {
     return null
@@ -141,6 +136,7 @@ export default function UserTotals({ expenses, orders }: UserTotalsProps) {
                   color: '#ff6b6b',
                   fontSize: '14px',
                   fontWeight: 500,
+                  whiteSpace: 'nowrap',
                 }}>
                   {userTotal.expenses > 0 ? `-${formatCurrency(userTotal.expenses)}` : '-'}
                 </td>

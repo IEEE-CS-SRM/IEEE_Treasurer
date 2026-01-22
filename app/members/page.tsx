@@ -13,7 +13,7 @@ export default function MembersPage() {
         <Header />
         <LayoutWrapper>
           <main style={{ 
-            padding: '20px 20px 20px 40px',
+            padding: '20px',
             maxWidth: '1400px',
             margin: '0 auto',
           }}>
@@ -28,7 +28,7 @@ export default function MembersPage() {
                   color: 'var(--text-primary)',
                   fontFamily: "'Space Grotesk', system-ui, sans-serif",
                 }}>
-                  Committee Members
+                  Team
                 </h1>
                 <p style={{ 
                   color: 'var(--text-secondary)',

@@ -68,6 +68,39 @@
   }
 }
 
+/* Mobile responsive utilities */
+@media (max-width: 768px) {
+  /* Ensure tables scroll horizontally on mobile */
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Stack form grids on mobile */
+  .form-grid-responsive {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Smaller font sizes on mobile */
+  .mobile-text-sm {
+    font-size: 14px !important;
+  }
+  
+  .mobile-text-xs {
+    font-size: 12px !important;
+  }
+  
+  /* Reduce padding on mobile */
+  .mobile-padding {
+    padding: 16px !important;
+  }
+  
+  /* Hide elements on mobile if needed */
+  .mobile-hide {
+    display: none !important;
+  }
+}
+
 /* Status indicator pulse animation */
 @keyframes status-pulse {
   0%, 100% {
@@ -82,4 +115,15 @@
 
 .status-dot-online {
   animation: status-pulse 2s ease-in-out infinite;
+}
+
+/* Hide number input arrows */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
 }

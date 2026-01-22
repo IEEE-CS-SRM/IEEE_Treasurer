@@ -186,7 +186,7 @@ export default function ValidatorPage() {
         <Header />
         <LayoutWrapper>
           <main style={{
-            padding: '20px 20px 20px 40px',
+            padding: '20px',
             maxWidth: '1400px',
             margin: '0 auto',
           }}>
@@ -296,7 +296,7 @@ export default function ValidatorPage() {
                       background: 'var(--bg-primary)',
                       color: 'var(--text-primary)',
                       fontFamily: 'monospace',
-                      fontSize: '14px',
+                      fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                       resize: 'vertical',
                     }}
                   />

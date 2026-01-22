@@ -3,50 +3,90 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
-import { ALLOWED_NAMES } from '@/lib/committee'
+import { createClient } from '@/lib/supabase/client'
+import { COMMITTEE_MEMBERS, getMemberByName } from '@/lib/committee'
+import { isLoggedIn } from '@/lib/auth-client'
 
 export default function LoginPage() {
   const router = useRouter()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [loginMode, setLoginMode] = useState<'harsh' | 'team'>('team') // Default to team member login
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     // Check if already logged in
-    const loggedInName = localStorage.getItem('ieee-treasurer-logged-in-name')
-    if (loggedInName && ALLOWED_NAMES.includes(loggedInName)) {
-      router.push('/')
+    const checkAuth = async () => {
+      const loggedIn = await isLoggedIn()
+      if (loggedIn) {
+        router.push('/')
+      }
     }
+    checkAuth()
   }, [router])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setIsLoading(true)
 
-    const trimmedName = name.trim()
-    
-    if (!trimmedName) {
-      setError('Please enter your name')
-      setIsLoading(false)
-      return
-    }
+    if (loginMode === 'harsh') {
+      // Harsh Agarwal: Email/Password login via Supabase
+      if (!email || !password) {
+        setError('Please enter both email and password')
+        setIsLoading(false)
+        return
+      }
 
-    // Check if name matches allowed names (case-insensitive)
-    const matchedName = ALLOWED_NAMES.find(
-      allowedName => allowedName.toLowerCase() === trimmedName.toLowerCase()
-    )
+      try {
+        const supabase = createClient()
+        const { data, error: authError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password: password,
+        })
 
-    if (matchedName) {
-      // Save to localStorage
-      localStorage.setItem('ieee-treasurer-logged-in-name', matchedName)
-      localStorage.setItem('ieee-treasurer-logged-in', 'true')
-      
-      // Redirect to home
-      router.push('/')
+        if (authError) {
+          setError(authError.message || 'Invalid email or password')
+          setIsLoading(false)
+          return
+        }
+
+        if (data.user) {
+          router.push('/')
+          router.refresh()
+        }
+      } catch (err: any) {
+        setError(err.message || 'An error occurred during login')
+        setIsLoading(false)
+      }
     } else {
-      setError('Access denied. Your name is not authorized.')
-      setIsLoading(false)
+      // Team members: Name-only login (view-only access)
+      const trimmedName = name.trim()
+      
+      if (!trimmedName) {
+        setError('Please enter your name')
+        setIsLoading(false)
+        return
+      }
+
+      // Check if name matches a committee member
+      const matchedName = COMMITTEE_MEMBERS.find(
+        member => member.name && typeof member.name === 'string' && member.name.toLowerCase() === trimmedName.toLowerCase()
+      )
+
+      if (matchedName) {
+        // Save to localStorage (view-only access, no edit)
+        localStorage.setItem('ieee-treasurer-logged-in-name', matchedName.name)
+        localStorage.setItem('ieee-treasurer-logged-in', 'true')
+        
+        router.push('/')
+        router.refresh()
+      } else {
+        setError('Access denied. Your name is not authorized.')
+        setIsLoading(false)
+      }
     }
   }
 
@@ -75,7 +115,7 @@ export default function LoginPage() {
             fontSize: '24px',
             fontWeight: 600,
             color: 'var(--text-primary)',
-            marginBottom: '48px',
+            marginBottom: '32px',
             fontFamily: "'Space Grotesk', system-ui, sans-serif",
             textAlign: 'center',
             letterSpacing: '0.08em',
@@ -84,38 +124,148 @@ export default function LoginPage() {
             Authenticate Please
           </h1>
 
+          {/* Mode selector */}
+          <div style={{ 
+            display: 'flex', 
+            gap: '8px', 
+            marginBottom: '32px',
+            border: '1px solid var(--border-color)',
+            borderRadius: '8px',
+            padding: '4px',
+          }}>
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMode('team')
+                setError('')
+                setEmail('')
+                setPassword('')
+                setName('')
+              }}
+              style={{
+                flex: 1,
+                padding: '8px 16px',
+                background: loginMode === 'team' ? 'var(--text-primary)' : 'transparent',
+                color: loginMode === 'team' ? 'var(--bg-primary)' : 'var(--text-secondary)',
+                border: 'none',
+                borderRadius: '6px',
+                fontSize: '12px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              }}
+            >
+              Team Member
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMode('harsh')
+                setError('')
+                setEmail('')
+                setPassword('')
+                setName('')
+              }}
+              style={{
+                flex: 1,
+                padding: '8px 16px',
+                background: loginMode === 'harsh' ? 'var(--text-primary)' : 'transparent',
+                color: loginMode === 'harsh' ? 'var(--bg-primary)' : 'var(--text-secondary)',
+                border: 'none',
+                borderRadius: '6px',
+                fontSize: '12px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              }}
+            >
+              Harsh Agarwal
+            </button>
+          </div>
+
           <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: '48px' }}>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value)
-                  setError('')
-                }}
-                placeholder="Name"
-                style={{
-                  width: '100%',
-                  padding: '12px 16px',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px',
-                  background: 'var(--bg-primary)',
-                  color: 'var(--text-primary)',
-                  fontSize: '14px',
-                  fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                  transition: 'all 0.2s ease',
-                  boxSizing: 'border-box',
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border-hover)'
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border-color)'
-                }}
-                autoFocus
-                disabled={isLoading}
-              />
-            </div>
+            {loginMode === 'harsh' ? (
+              <>
+                <div style={{ marginBottom: '24px' }}>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      setError('')
+                    }}
+                    placeholder="Email"
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '8px',
+                      background: 'var(--bg-primary)',
+                      color: 'var(--text-primary)',
+                      fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                      transition: 'all 0.2s ease',
+                      boxSizing: 'border-box',
+                    }}
+                    autoFocus
+                    disabled={isLoading}
+                  />
+                </div>
+                <div style={{ marginBottom: '48px' }}>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value)
+                      setError('')
+                    }}
+                    placeholder="Password"
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '8px',
+                      background: 'var(--bg-primary)',
+                      color: 'var(--text-primary)',
+                      fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
+                      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                      transition: 'all 0.2s ease',
+                      boxSizing: 'border-box',
+                    }}
+                    disabled={isLoading}
+                  />
+                </div>
+              </>
+            ) : (
+              <div style={{ marginBottom: '48px' }}>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value)
+                    setError('')
+                  }}
+                  placeholder="Name"
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '12px 16px',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: '8px',
+                    background: 'var(--bg-primary)',
+                    color: 'var(--text-primary)',
+                    fontSize: '14px',
+                    fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    transition: 'all 0.2s ease',
+                    boxSizing: 'border-box',
+                  }}
+                  autoFocus
+                  disabled={isLoading}
+                />
+              </div>
+            )}
 
             {error && (
               <div style={{
@@ -147,16 +297,6 @@ export default function LoginPage() {
                 cursor: isLoading ? 'not-allowed' : 'pointer',
                 transition: 'all 0.2s ease',
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
-              }}
-              onMouseEnter={(e) => {
-                if (!isLoading) {
-                  e.currentTarget.style.opacity = '0.9'
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isLoading) {
-                  e.currentTarget.style.opacity = '1'
-                }
               }}
             >
               {isLoading ? 'Logging in...' : 'Login'}

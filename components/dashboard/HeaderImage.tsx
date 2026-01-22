@@ -44,8 +44,8 @@ export default function HeaderImage() {
       <Image
         src="/18943d8f53eaac950f6eb00e1a49ac55-removebg-preview.png"
         alt="Header decoration"
-        width={60}
-        height={45}
+        width={45}
+        height={34}
         style={{
           objectFit: 'contain',
           opacity: 0.8,

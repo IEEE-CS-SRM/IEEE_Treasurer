@@ -5,14 +5,29 @@ import Sidebar from './Sidebar'
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const [sidebarWidth, setSidebarWidth] = useState('200px')
+  const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
-    const updateSidebarWidth = () => {
-      const isCollapsed = localStorage.getItem('ieee-treasurer-sidebar-collapsed') === 'true'
-      setSidebarWidth(isCollapsed ? '60px' : '200px')
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768)
     }
 
+    const updateSidebarWidth = () => {
+      const isCollapsed = localStorage.getItem('ieee-treasurer-sidebar-collapsed') === 'true'
+      if (window.innerWidth <= 768) {
+        setSidebarWidth('0px') // No margin on mobile (sidebar is bottom bar)
+      } else {
+        setSidebarWidth(isCollapsed ? '60px' : '200px')
+      }
+    }
+
+    checkMobile()
     updateSidebarWidth()
+    
+    window.addEventListener('resize', () => {
+      checkMobile()
+      updateSidebarWidth()
+    })
     
     // Listen for sidebar toggle
     const handleStorageChange = () => {
@@ -25,6 +40,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
     
     return () => {
       window.removeEventListener('storage', handleStorageChange)
+      window.removeEventListener('resize', checkMobile)
       clearInterval(interval)
     }
   }, [])
@@ -33,7 +49,9 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
     <>
       <Sidebar />
       <div style={{
-        marginLeft: sidebarWidth,
+        marginLeft: isMobile ? '0px' : sidebarWidth,
+        paddingBottom: isMobile ? '70px' : '0px', // Space for bottom nav on mobile
+        paddingRight: isMobile ? '0px' : '20px', // Right margin after sidebar on desktop
         transition: 'margin-left 0.3s ease',
       }}>
         {children}

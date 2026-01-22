@@ -8,9 +8,21 @@ import { getLoggedInName } from '@/lib/auth-client'
 export default function Header() {
   const [loggedInName, setLoggedInName] = useState<string | null>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
-    setLoggedInName(getLoggedInName())
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    
+    const updateLoggedInName = async () => {
+      const name = await getLoggedInName()
+      setLoggedInName(name)
+    }
+    updateLoggedInName()
     
     // Function to update theme
     const updateTheme = () => {
@@ -41,6 +53,7 @@ export default function Header() {
     return () => {
       observer.disconnect()
       window.removeEventListener('storage', handleStorageChange)
+      window.removeEventListener('resize', checkMobile)
       clearInterval(interval)
     }
   }, [])
@@ -52,7 +65,7 @@ export default function Header() {
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        padding: '0 12px',
+        padding: isMobile ? '0 8px' : '0 12px',
         position: 'fixed',
         top: 0,
         left: 0,
@@ -60,7 +73,7 @@ export default function Header() {
         zIndex: 1000,
         background: 'var(--bg-primary)',
         boxSizing: 'border-box',
-        height: '70px',
+        height: isMobile ? '60px' : '70px',
         borderBottom: '1px solid var(--border-color)',
         margin: 0,
       }}
@@ -69,14 +82,15 @@ export default function Header() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-start',
-        flex: 1,
+        flex: isMobile ? '0 0 auto' : 1,
         height: '100%',
+        minWidth: 0,
       }}>
         <img 
           src="/ieee-symbol.jpg" 
           alt="IEEE CS SRM" 
           style={{ 
-            height: '55px',
+            height: isMobile ? '40px' : '55px',
             width: 'auto',
             display: 'block',
             objectFit: 'contain',
@@ -84,48 +98,54 @@ export default function Header() {
           }}
         />
       </div>
-      <div style={{ 
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flex: 1,
-        height: '100%',
-      }}>
-        <span style={{ 
-          fontFamily: "'Space Grotesk', system-ui, sans-serif",
-          fontSize: '14px', 
-          color: 'var(--text-primary)', 
-          fontWeight: 700, 
-          textTransform: 'uppercase', 
-          letterSpacing: '0.08em',
-          whiteSpace: 'nowrap',
-          lineHeight: '1',
-        }}>IEEE Treasurer Panel</span>
-      </div>
+      {!isMobile && (
+        <div style={{ 
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flex: 1,
+          height: '100%',
+        }}>
+          <span style={{ 
+            fontFamily: "'Space Grotesk', system-ui, sans-serif",
+            fontSize: '14px', 
+            color: 'var(--text-primary)', 
+            fontWeight: 700, 
+            textTransform: 'uppercase', 
+            letterSpacing: '0.08em',
+            whiteSpace: 'nowrap',
+            lineHeight: '1',
+          }}>IEEE Treasurer Panel</span>
+        </div>
+      )}
       <div style={{ 
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-end',
-        gap: '12px',
-        flex: 1,
+        gap: isMobile ? '6px' : '12px',
+        flex: isMobile ? 1 : 1,
         height: '100%',
+        minWidth: 0,
       }}>
-        <DevCredits />
+        {!isMobile && <DevCredits />}
         {loggedInName && (
           <Link
             href="/user"
             style={{
-              padding: '6px 12px',
+              padding: isMobile ? '4px 8px' : '6px 12px',
               background: 'transparent',
               border: '1px solid var(--border-color)',
               borderRadius: '6px',
               color: 'var(--text-secondary)',
-              fontSize: '12px',
+              fontSize: isMobile ? '11px' : '12px',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
               fontFamily: "'Space Grotesk', system-ui, sans-serif",
               whiteSpace: 'nowrap',
               textDecoration: 'none',
+              maxWidth: isMobile ? '120px' : 'none',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = 'var(--border-hover)'
@@ -138,7 +158,9 @@ export default function Header() {
               e.currentTarget.style.background = 'transparent'
             }}
           >
-            {loggedInName}
+            {isMobile && loggedInName.length > 12 
+              ? loggedInName.split(' ')[0] 
+              : loggedInName}
           </Link>
         )}
       </div>

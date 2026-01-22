@@ -11,6 +11,10 @@ const nextConfig = {
     // Temporarily ignore TypeScript errors during build
     ignoreBuildErrors: true,
   },
+  // Optimize CSS loading
+  experimental: {
+    optimizeCss: true,
+  },
   // Disable aggressive caching
   async headers() {
     return [

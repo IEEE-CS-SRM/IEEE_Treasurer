@@ -82,13 +82,15 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
 export const ALLOWED_NAMES = COMMITTEE_MEMBERS.map(member => member.name)
 
 export function getMemberByName(name: string): CommitteeMember | undefined {
+  if (!name || typeof name !== 'string') return undefined
   return COMMITTEE_MEMBERS.find(
-    member => member.name.toLowerCase() === name.toLowerCase()
+    member => member.name && typeof member.name === 'string' && member.name.toLowerCase() === name.toLowerCase()
   )
 }
 
 export function getMemberByEmail(email: string): CommitteeMember | undefined {
+  if (!email || typeof email !== 'string') return undefined
   return COMMITTEE_MEMBERS.find(
-    member => member.email.toLowerCase() === email.toLowerCase()
+    member => member.email && typeof member.email === 'string' && member.email.toLowerCase() === email.toLowerCase()
   )
 }

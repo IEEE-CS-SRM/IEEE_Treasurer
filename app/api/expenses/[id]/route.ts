@@ -6,6 +6,18 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   
   try {
     const supabase = await createClient()
+    
+    // Check authentication - only Harsh Agarwal can edit
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized - Authentication required' }, { status: 401 })
+    }
+    
+    // Check if user is Harsh Agarwal
+    if (user.email?.toLowerCase() !== 'ha1487@srmist.edu.in') {
+      return NextResponse.json({ error: 'Forbidden - Only Harsh Agarwal can edit transactions' }, { status: 403 })
+    }
+    
     const body = await request.json()
 
     const {
@@ -16,24 +28,29 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       description,
       paid_by,
       bill_url,
-      event_id,
       status,
+      transaction_type,
     } = body
+
+    // Build update object - preserve transaction_type if provided, otherwise keep existing
+    const updateData: any = {
+      amount: parseFloat(amount),
+      date,
+      paid_by: paid_by || null,
+      description: description || null,
+      bill_url: bill_url || null,
+      status: status || 'pending',
+      updated_at: new Date().toISOString(),
+    }
+
+    // Preserve transaction_type when editing (don't change expense to collection or vice versa)
+    if (transaction_type) {
+      updateData.transaction_type = transaction_type
+    }
 
     const { data, error } = await supabase
       .from('expenses')
-      .update({
-        category,
-        amount: parseFloat(amount),
-        date,
-        payment_mode,
-        description: description || null,
-        paid_by: paid_by || null,
-        bill_url: bill_url || null,
-        event_id: event_id || null,
-        status: status || 'pending',
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq('id', id)
       .select()
 
@@ -57,6 +74,17 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const supabase = await createClient()
     
+    // Check authentication - only Harsh Agarwal can delete
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized - Authentication required' }, { status: 401 })
+    }
+    
+    // Check if user is Harsh Agarwal
+    if (user.email?.toLowerCase() !== 'ha1487@srmist.edu.in') {
+      return NextResponse.json({ error: 'Forbidden - Only Harsh Agarwal can delete transactions' }, { status: 403 })
+    }
+    
     // First check if expense exists (without .single() to avoid coercion error)
     const { data: existingData, error: checkError } = await supabase
       .from('expenses')
@@ -73,26 +101,18 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       return NextResponse.json({ error: 'Expense not found' }, { status: 404 })
     }
     
-    // Soft delete by updating status to rejected
-    const { data, error } = await supabase
+    // Hard delete - actually remove from database
+    const { error } = await supabase
       .from('expenses')
-      .update({
-        status: 'rejected',
-        updated_at: new Date().toISOString(),
-      })
+      .delete()
       .eq('id', id)
-      .select()
 
     if (error) {
-      console.error('Error updating expense:', error)
+      console.error('Error deleting expense:', error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    if (!data || data.length === 0) {
-      return NextResponse.json({ error: 'Failed to update expense' }, { status: 500 })
-    }
-
-    return NextResponse.json({ data: data[0], message: 'Expense deleted successfully' }, { status: 200 })
+    return NextResponse.json({ message: 'Expense deleted successfully' }, { status: 200 })
   } catch (error: any) {
     console.error('Delete expense error:', error)
     return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 })
