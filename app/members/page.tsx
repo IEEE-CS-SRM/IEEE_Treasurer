@@ -8,14 +8,16 @@ export default function MembersPage() {
     <ProtectedRoute>
       <div style={{ 
         minHeight: '100vh',
-        paddingTop: '70px',
+        paddingTop: 'calc(60px + env(safe-area-inset-top, 0px))',
       }}>
         <Header />
         <LayoutWrapper>
           <main style={{ 
-            padding: '20px',
+            padding: 'clamp(12px, 2vw, 20px)',
             maxWidth: '1400px',
             margin: '0 auto',
+            width: '100%',
+            boxSizing: 'border-box',
           }}>
             <div style={{ 
               color: 'var(--text-primary)',

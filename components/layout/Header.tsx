@@ -65,7 +65,6 @@ export default function Header() {
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        padding: isMobile ? '0 8px' : '0 12px',
         position: 'fixed',
         top: 0,
         left: 0,
@@ -73,9 +72,20 @@ export default function Header() {
         zIndex: 1000,
         background: 'var(--bg-primary)',
         boxSizing: 'border-box',
-        height: isMobile ? '60px' : '70px',
+        minHeight: isMobile ? '60px' : '70px',
+        height: isMobile 
+          ? 'calc(60px + env(safe-area-inset-top, 0px))' 
+          : '70px',
         borderBottom: '1px solid var(--border-color)',
         margin: 0,
+        paddingTop: isMobile ? 'env(safe-area-inset-top, 0px)' : '0',
+        paddingBottom: '0',
+        paddingLeft: isMobile 
+          ? 'max(8px, env(safe-area-inset-left, 0px) + 8px)' 
+          : '12px',
+        paddingRight: isMobile 
+          ? 'max(8px, env(safe-area-inset-right, 0px) + 8px)' 
+          : '12px',
       }}
     >
       <div style={{
@@ -83,14 +93,14 @@ export default function Header() {
         alignItems: 'center',
         justifyContent: 'flex-start',
         flex: isMobile ? '0 0 auto' : 1,
-        height: '100%',
+        height: isMobile ? '60px' : '70px',
         minWidth: 0,
       }}>
         <img 
           src="/ieee-symbol.jpg" 
           alt="IEEE CS SRM" 
           style={{ 
-            height: isMobile ? '40px' : '55px',
+            height: isMobile ? '36px' : '55px',
             width: 'auto',
             display: 'block',
             objectFit: 'contain',
@@ -124,7 +134,7 @@ export default function Header() {
         justifyContent: 'flex-end',
         gap: isMobile ? '6px' : '12px',
         flex: isMobile ? 1 : 1,
-        height: '100%',
+        height: isMobile ? '60px' : '70px',
         minWidth: 0,
       }}>
         {!isMobile && <DevCredits />}
@@ -132,7 +142,7 @@ export default function Header() {
           <Link
             href="/user"
             style={{
-              padding: isMobile ? '4px 8px' : '6px 12px',
+              padding: isMobile ? '6px 10px' : '6px 12px',
               background: 'transparent',
               border: '1px solid var(--border-color)',
               borderRadius: '6px',
@@ -143,9 +153,10 @@ export default function Header() {
               fontFamily: "'Space Grotesk', system-ui, sans-serif",
               whiteSpace: 'nowrap',
               textDecoration: 'none',
-              maxWidth: isMobile ? '120px' : 'none',
+              maxWidth: isMobile ? '100px' : 'none',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
+              lineHeight: '1.2',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = 'var(--border-hover)'

@@ -6,6 +6,7 @@ import type { Expense, UserRole } from '@/lib/types'
 import AddExpenseForm from './AddExpenseForm'
 import AddCollectionForm from './AddCollectionForm'
 import { isHarshAgarwal } from '@/lib/auth-client'
+import { getBillUrl } from '@/lib/bills'
 
 const ExpenseIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -28,6 +29,16 @@ const TrashIcon = () => (
     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
     <line x1="10" y1="11" x2="10" y2="17"></line>
     <line x1="14" y1="11" x2="14" y2="17"></line>
+  </svg>
+)
+
+const BillIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+    <polyline points="14 2 14 8 20 8"></polyline>
+    <line x1="16" y1="13" x2="8" y2="13"></line>
+    <line x1="16" y1="17" x2="8" y2="17"></line>
+    <polyline points="10 9 9 9 8 9"></polyline>
   </svg>
 )
 
@@ -64,6 +75,7 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
   const [sortColumn, setSortColumn] = useState<SortColumn>('date')
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
   const [canEdit, setCanEdit] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
 
   // Check if user is Harsh Agarwal (only one who can edit/delete)
   useEffect(() => {
@@ -74,6 +86,16 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
     checkEditAccess()
   }, [])
 
+  // Check mobile viewport
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
   // All transactions are expenses (simplified!)
   // Ensure expenses is an array
   if (!expenses || !Array.isArray(expenses)) {
@@ -82,16 +104,18 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
 
   const allTransactions = expenses.map(exp => {
     const transactionType = (exp as any).transaction_type || 'expense'
+    const absAmount = Number(exp.amount) || 0
     return {
       id: exp.id,
       type: transactionType as 'expense' | 'collection',
       description: exp.description || 'N/A',
-      amount: transactionType === 'collection' ? Number(exp.amount) : -Number(exp.amount),
+      amount: transactionType === 'collection' ? absAmount : -absAmount,
       date: exp.date,
       status: exp.status,
       user: exp.paid_by || 'Unknown',
       createdAt: exp.created_at,
       expenseData: exp, // Store full expense data for editing
+      billUrl: exp.bill_url || (transactionType === 'expense' ? getBillUrl(absAmount) : null), // Only show bills for expenses
     }
   })
 
@@ -210,10 +234,11 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
         marginBottom: '20px',
       }}>
         <h3 style={{
-          fontSize: '18px',
+          fontSize: isMobile ? '12px' : '14px',
           fontWeight: 600,
           color: 'var(--text-primary)',
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
+          whiteSpace: 'nowrap',
         }}>
           All Transactions
         </h3>
@@ -225,15 +250,16 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
               setShowAddCollection(false)
             }}
             style={{
-              padding: '8px 16px',
+              padding: isMobile ? '6px 12px' : '7px 14px',
               background: showAddExpense ? 'var(--text-primary)' : 'transparent',
               color: showAddExpense ? 'var(--bg-primary)' : 'var(--text-primary)',
               border: '1px solid var(--border-color)',
               borderRadius: '6px',
-              fontSize: '14px',
+              fontSize: isMobile ? '11px' : '12px',
               fontWeight: 500,
               cursor: 'pointer',
               fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              whiteSpace: 'nowrap',
             }}
           >
             {showAddExpense ? 'Cancel' : '+ Add Expense'}
@@ -244,15 +270,16 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
               setShowAddExpense(false)
             }}
             style={{
-              padding: '8px 16px',
+              padding: isMobile ? '6px 12px' : '7px 14px',
               background: showAddCollection ? 'var(--text-primary)' : 'transparent',
               color: showAddCollection ? 'var(--bg-primary)' : 'var(--text-primary)',
               border: '1px solid var(--border-color)',
               borderRadius: '6px',
-              fontSize: '14px',
+              fontSize: isMobile ? '11px' : '12px',
               fontWeight: 500,
               cursor: 'pointer',
               fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              whiteSpace: 'nowrap',
             }}
           >
             {showAddCollection ? 'Cancel' : '+ Add Collection'}
@@ -297,39 +324,48 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
           background: 'var(--card-bg)',
           border: '1px solid var(--border-color)',
           borderRadius: '8px',
-          padding: '24px',
+          padding: isMobile ? '12px' : '24px',
         }}>
-        <div style={{ overflowX: 'auto' }} className="table-responsive">
+        <div style={{ 
+          overflowX: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          msOverflowStyle: 'none',
+          scrollbarWidth: 'none',
+        }} className="table-responsive scrollbar-hide">
         <table style={{ width: '100%' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
               <th style={{
                 textAlign: 'left',
-                padding: '12px 16px',
-                fontSize: '12px',
+                padding: isMobile ? '6px 10px' : '12px 16px',
+                fontSize: isMobile ? '9px' : '12px',
                 fontWeight: 500,
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
-                width: '80px',
-                minWidth: '80px',
-                maxWidth: '80px',
+                width: isMobile ? '50px' : '80px',
+                minWidth: isMobile ? '50px' : '80px',
+                maxWidth: isMobile ? '50px' : '80px',
+                whiteSpace: 'nowrap',
+                verticalAlign: 'middle',
               }}>Type</th>
               <th 
                 onClick={() => handleSort('description')}
                 style={{
                   textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
+                  padding: isMobile ? '6px 10px' : '12px 16px',
+                  fontSize: isMobile ? '9px' : '12px',
                   fontWeight: 500,
                   color: 'var(--text-secondary)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   cursor: 'pointer',
                   userSelect: 'none',
-                  width: '300px',
-                  minWidth: '300px',
-                  maxWidth: '300px',
+                  width: isMobile ? '150px' : '300px',
+                  minWidth: isMobile ? '150px' : '300px',
+                  maxWidth: isMobile ? '150px' : '300px',
+                  whiteSpace: 'nowrap',
+                  verticalAlign: 'middle',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = 'var(--text-primary)'
@@ -347,14 +383,18 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
                 onClick={() => handleSort('amount')}
                 style={{
                   textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
+                  padding: isMobile ? '6px 10px' : '12px 16px',
+                  fontSize: isMobile ? '9px' : '12px',
                   fontWeight: 500,
                   color: 'var(--text-secondary)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   cursor: 'pointer',
                   userSelect: 'none',
+                  width: isMobile ? '90px' : (canEdit ? 'auto' : 'calc((100% - 480px) / 4)'),
+                  minWidth: isMobile ? '90px' : (canEdit ? 'auto' : '100px'),
+                  whiteSpace: 'nowrap',
+                  verticalAlign: 'middle',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = 'var(--text-primary)'
@@ -372,14 +412,18 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
                 onClick={() => handleSort('date')}
                 style={{
                   textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
+                  padding: isMobile ? '6px 10px' : '12px 16px',
+                  fontSize: isMobile ? '9px' : '12px',
                   fontWeight: 500,
                   color: 'var(--text-secondary)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   cursor: 'pointer',
                   userSelect: 'none',
+                  width: isMobile ? '90px' : (canEdit ? 'auto' : 'calc((100% - 480px) / 4)'),
+                  minWidth: isMobile ? '90px' : (canEdit ? 'auto' : '100px'),
+                  whiteSpace: 'nowrap',
+                  verticalAlign: 'middle',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = 'var(--text-primary)'
@@ -394,42 +438,21 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
                 </span>
               </th>
               <th 
-                onClick={() => handleSort('status')}
-                style={{
-                  textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  cursor: 'pointer',
-                  userSelect: 'none',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--text-primary)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--text-secondary)'
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  Status
-                  <SortArrowIcon direction={sortColumn === 'status' ? sortDirection : null} />
-                </span>
-              </th>
-              <th 
                 onClick={() => handleSort('user')}
                 style={{
                   textAlign: 'left',
-                  padding: '12px 16px',
-                  fontSize: '12px',
+                  padding: isMobile ? '6px 10px' : '12px 16px',
+                  fontSize: isMobile ? '9px' : '12px',
                   fontWeight: 500,
                   color: 'var(--text-secondary)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   cursor: 'pointer',
                   userSelect: 'none',
+                  width: isMobile ? '80px' : (canEdit ? 'auto' : 'calc((100% - 480px) / 4)'),
+                  minWidth: isMobile ? '80px' : (canEdit ? 'auto' : '100px'),
+                  whiteSpace: 'nowrap',
+                  verticalAlign: 'middle',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = 'var(--text-primary)'
@@ -445,13 +468,31 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
               </th>
               <th style={{
                 textAlign: 'center',
-                padding: '12px 16px',
-                fontSize: '12px',
+                padding: isMobile ? '6px 10px' : '12px 16px',
+                fontSize: isMobile ? '9px' : '12px',
                 fontWeight: 500,
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
-              }}>Actions</th>
+                width: isMobile ? '60px' : '100px',
+                minWidth: isMobile ? '60px' : '100px',
+                maxWidth: isMobile ? '60px' : '100px',
+                whiteSpace: 'nowrap',
+                verticalAlign: 'middle',
+              }}>Bill</th>
+              {canEdit && (
+                <th style={{
+                  textAlign: 'center',
+                  padding: isMobile ? '6px 10px' : '12px 16px',
+                  fontSize: isMobile ? '9px' : '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  whiteSpace: 'nowrap',
+                  verticalAlign: 'middle',
+                }}>Actions</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -470,10 +511,11 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
                 }}
               >
                 <td style={{ 
-                  padding: '12px 16px',
-                  width: '80px',
-                  minWidth: '80px',
-                  maxWidth: '80px',
+                  padding: isMobile ? '6px 10px' : '12px 16px',
+                  width: isMobile ? '50px' : '80px',
+                  minWidth: isMobile ? '50px' : '80px',
+                  maxWidth: isMobile ? '50px' : '80px',
+                  verticalAlign: 'middle',
                 }}>
                   <div style={{
                     display: 'inline-flex',
@@ -489,51 +531,118 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
                   </div>
                 </td>
                 <td style={{ 
-                  padding: '12px 16px', 
+                  padding: isMobile ? '6px 10px' : '12px 16px', 
                   color: 'var(--text-primary)',
-                  width: '300px',
-                  minWidth: '300px',
-                  maxWidth: '300px',
+                  width: isMobile ? '150px' : '300px',
+                  minWidth: isMobile ? '150px' : '300px',
+                  maxWidth: isMobile ? '150px' : '300px',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
+                  fontSize: isMobile ? '10px' : '14px',
+                  verticalAlign: 'middle',
                 }}>
-                  {txn.description}
+                  <span style={{ whiteSpace: 'nowrap' }}>{txn.description}</span>
                 </td>
                 <td style={{
-                  padding: '12px 16px',
+                  padding: isMobile ? '6px 10px' : '12px 16px',
                   fontWeight: 500,
                   color: txn.type === 'collection' ? '#4ade80' : '#ff6b6b',
                   whiteSpace: 'nowrap',
+                  width: isMobile ? '90px' : (canEdit ? 'auto' : 'calc((100% - 480px) / 4)'),
+                  minWidth: isMobile ? '90px' : (canEdit ? 'auto' : '100px'),
+                  fontSize: isMobile ? '10px' : '14px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'middle',
                 }}>
-                  {txn.type === 'collection' ? '+' : '-'}{formatCurrency(Math.abs(txn.amount))}
+                  <span style={{ whiteSpace: 'nowrap' }}>{txn.type === 'collection' ? '+' : '-'}{formatCurrency(Math.abs(txn.amount))}</span>
                 </td>
-                <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>
-                  {formatDate(txn.date)}
+                <td style={{ 
+                  padding: isMobile ? '6px 10px' : '12px 16px', 
+                  color: 'var(--text-secondary)',
+                  width: isMobile ? '90px' : (canEdit ? 'auto' : 'calc((100% - 480px) / 4)'),
+                  minWidth: isMobile ? '90px' : (canEdit ? 'auto' : '100px'),
+                  fontSize: isMobile ? '10px' : '14px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'middle',
+                }}>
+                  <span style={{ whiteSpace: 'nowrap' }}>{formatDate(txn.date)}</span>
                 </td>
-                <td style={{ padding: '12px 16px' }}>
-                  <span style={{
-                    fontSize: '12px',
-                    textTransform: 'capitalize',
-                    padding: '4px 8px',
-                    borderRadius: '4px',
-                    display: 'inline-block',
-                    ...getStatusStyle(txn.status),
+                <td style={{
+                  padding: isMobile ? '6px 10px' : '12px 16px',
+                  color: 'var(--text-secondary)',
+                  fontSize: isMobile ? '10px' : '14px',
+                  width: isMobile ? '80px' : (canEdit ? 'auto' : 'calc((100% - 480px) / 4)'),
+                  minWidth: isMobile ? '80px' : (canEdit ? 'auto' : '100px'),
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'middle',
+                }}>
+                  <span style={{ 
+                    color: txn.user && txn.user.toLowerCase().includes('harsh') ? '#7E5C09' : 'inherit',
+                    whiteSpace: 'nowrap',
                   }}>
-                    {txn.status}
+                    {txn.user}
                   </span>
                 </td>
                 <td style={{
-                  padding: '12px 16px',
-                  color: 'var(--text-secondary)',
-                  fontSize: '14px',
+                  padding: isMobile ? '6px 10px' : '12px 16px',
+                  textAlign: 'center',
+                  width: isMobile ? '60px' : '100px',
+                  minWidth: isMobile ? '60px' : '100px',
+                  maxWidth: isMobile ? '60px' : '100px',
+                  verticalAlign: 'middle',
                 }}>
-                  {txn.user}
+                  {txn.billUrl && (
+                    <a
+                      href={txn.billUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '4px',
+                        padding: '4px 8px',
+                        background: 'var(--bg-secondary)',
+                        border: '1px solid var(--border-color)',
+                        borderRadius: '4px',
+                        color: 'var(--text-primary)',
+                        fontSize: '11px',
+                        textDecoration: 'none',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'var(--text-primary)'
+                        e.currentTarget.style.color = 'var(--bg-primary)'
+                        e.currentTarget.style.borderColor = 'var(--text-primary)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'var(--bg-secondary)'
+                        e.currentTarget.style.color = 'var(--text-primary)'
+                        e.currentTarget.style.borderColor = 'var(--border-color)'
+                      }}
+                      title="View Bill"
+                    >
+                      <BillIcon />
+                      <span style={{ whiteSpace: 'nowrap', fontSize: isMobile ? '9px' : '11px' }}>Bill</span>
+                    </a>
+                  )}
                 </td>
                 {canEdit && (
-                  <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                  <td style={{ 
+                    padding: isMobile ? '6px 10px' : '12px 16px', 
+                    textAlign: 'center',
+                    whiteSpace: 'nowrap',
+                    verticalAlign: 'middle',
+                  }}>
                     {txn.expenseData && (
-                      <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
+                      <div style={{ display: 'inline-flex', gap: isMobile ? '4px' : '8px', alignItems: 'center', flexWrap: 'nowrap' }}>
                         <button
                           onClick={() => {
                             setEditingExpense(txn.expenseData as Expense)
@@ -541,14 +650,15 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
                             setShowAddCollection(false)
                           }}
                           style={{
-                            padding: '6px 12px',
+                            padding: isMobile ? '4px 8px' : '6px 12px',
                             background: 'transparent',
                             border: '1px solid var(--border-color)',
                             borderRadius: '6px',
                             color: 'var(--text-secondary)',
-                            fontSize: '12px',
+                            fontSize: isMobile ? '10px' : '12px',
                             cursor: 'pointer',
                             fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                            whiteSpace: 'nowrap',
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.borderColor = 'var(--border-hover)'
@@ -564,17 +674,18 @@ export default function RecentTransactions({ expenses, userRole, onRefresh }: Re
                         <button
                           onClick={() => handleDelete(txn.id)}
                           style={{
-                            padding: '6px 12px',
+                            padding: isMobile ? '4px 8px' : '6px 12px',
                             background: 'transparent',
                             border: '1px solid #ef4444',
                             borderRadius: '6px',
                             color: '#ef4444',
-                            fontSize: '12px',
+                            fontSize: isMobile ? '10px' : '12px',
                             cursor: 'pointer',
                             fontFamily: "'Space Grotesk', system-ui, sans-serif",
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px',
+                            gap: isMobile ? '2px' : '4px',
+                            whiteSpace: 'nowrap',
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'

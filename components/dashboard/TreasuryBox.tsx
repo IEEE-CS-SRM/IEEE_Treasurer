@@ -14,6 +14,17 @@ export default function TreasuryBox({ expenses }: TreasuryBoxProps) {
     totalCollections: 0,
     netTreasury: 0,
   })
+  const [isMobile, setIsMobile] = useState(false)
+
+  // Check mobile viewport
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
 
   useEffect(() => {
     // Calculate expenses and collections
@@ -56,15 +67,16 @@ export default function TreasuryBox({ expenses }: TreasuryBoxProps) {
       background: 'var(--card-bg)',
       border: '1px solid var(--border-color)',
       borderRadius: '8px',
-      padding: '24px',
-      marginBottom: '24px',
+      padding: isMobile ? '16px' : '24px',
+      marginBottom: isMobile ? '16px' : '24px',
       display: 'flex',
-      alignItems: 'center',
-      gap: '20px',
+      flexDirection: isMobile ? 'column' : 'row',
+      alignItems: isMobile ? 'flex-start' : 'center',
+      gap: isMobile ? '16px' : '20px',
     }}>
         <div style={{
-          width: '64px',
-          height: '64px',
+          width: isMobile ? '56px' : '64px',
+          height: isMobile ? '56px' : '64px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -73,8 +85,8 @@ export default function TreasuryBox({ expenses }: TreasuryBoxProps) {
           flexShrink: 0,
         }}>
           <svg 
-            width="40" 
-            height="40" 
+            width={isMobile ? "32" : "40"} 
+            height={isMobile ? "32" : "40"} 
             viewBox="0 0 24 24" 
             fill="none" 
             stroke={treasury.netTreasury >= 0 ? '#4ade80' : '#ef4444'} 
@@ -89,36 +101,40 @@ export default function TreasuryBox({ expenses }: TreasuryBoxProps) {
             <path d="M12 6v4"></path>
           </svg>
         </div>
-      <div style={{ flex: 1 }}>
+      <div style={{ flex: 1, width: '100%' }}>
         <div style={{
-          fontSize: '12px',
+          fontSize: isMobile ? '10px' : '12px',
           color: 'var(--text-secondary)',
           textTransform: 'uppercase',
           letterSpacing: '0.05em',
-          marginBottom: '8px',
+          marginBottom: isMobile ? '6px' : '8px',
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
+          whiteSpace: 'nowrap',
         }}>
           Club Treasury
         </div>
         <div style={{
-          fontSize: '32px',
+          fontSize: isMobile ? '16px' : '32px',
           fontWeight: 700,
           color: treasury.netTreasury >= 0 ? '#4ade80' : '#ef4444',
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
-          marginBottom: '4px',
+          marginBottom: isMobile ? '8px' : '4px',
           whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
         }}>
-          {formatCurrency(treasury.netTreasury)}
+          <span style={{ whiteSpace: 'nowrap' }}>{formatCurrency(treasury.netTreasury)}</span>
         </div>
         <div style={{
-          fontSize: '12px',
+          fontSize: isMobile ? '9px' : '12px',
           color: 'var(--text-tertiary)',
           display: 'flex',
-          gap: '16px',
-          flexWrap: 'wrap',
+          flexDirection: isMobile ? 'column' : 'row',
+          gap: isMobile ? '4px' : '16px',
+          flexWrap: 'nowrap',
         }}>
-          <span style={{ whiteSpace: 'nowrap' }}>Expenses: <strong style={{ color: '#ef4444' }}>-{formatCurrency(treasury.totalExpenses)}</strong></span>
-          <span style={{ whiteSpace: 'nowrap' }}>Collections: <strong style={{ color: '#4ade80' }}>+{formatCurrency(treasury.totalCollections)}</strong></span>
+          <span style={{ whiteSpace: 'nowrap', fontSize: isMobile ? '9px' : '12px' }}>Expenses: <strong style={{ color: '#ef4444', whiteSpace: 'nowrap' }}>-{formatCurrency(treasury.totalExpenses)}</strong></span>
+          <span style={{ whiteSpace: 'nowrap', fontSize: isMobile ? '9px' : '12px' }}>Collections: <strong style={{ color: '#4ade80', whiteSpace: 'nowrap' }}>+{formatCurrency(treasury.totalCollections)}</strong></span>
         </div>
       </div>
     </div>

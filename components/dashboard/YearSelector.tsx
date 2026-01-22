@@ -12,6 +12,17 @@ interface YearSelectorProps {
 export default function YearSelector({ onYearChange, defaultYear = '2025-2026' }: YearSelectorProps) {
   const [selectedYear, setSelectedYear] = useState<AcademicYear>(defaultYear)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [isMobile, setIsMobile] = useState(false)
+
+  // Check mobile viewport
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
 
   useEffect(() => {
     // Load from localStorage if available
@@ -66,7 +77,7 @@ export default function YearSelector({ onYearChange, defaultYear = '2025-2026' }
         value={selectedYear}
         onChange={(e) => handleYearChange(e.target.value as AcademicYear)}
         style={{
-          padding: '10px 40px 10px 40px',
+          padding: isMobile ? '6px 28px 6px 12px' : '8px 36px 8px 16px',
           background: 'var(--card-bg)',
           border: '1px solid var(--border-color)',
           borderRadius: '8px',
@@ -76,12 +87,12 @@ export default function YearSelector({ onYearChange, defaultYear = '2025-2026' }
           fontWeight: 500,
           cursor: 'pointer',
           transition: 'all 0.2s ease',
-          minWidth: '160px',
+          minWidth: isMobile ? '120px' : '140px',
           appearance: 'none',
-          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='${arrowColor}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='${arrowColor}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
           backgroundRepeat: 'no-repeat',
-          backgroundPosition: 'right 14px center',
-          backgroundSize: '14px 14px',
+          backgroundPosition: isMobile ? 'right 8px center' : 'right 12px center',
+          backgroundSize: '12px 12px',
           boxSizing: 'border-box',
           boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
           textAlign: 'center',

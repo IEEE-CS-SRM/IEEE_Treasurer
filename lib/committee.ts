@@ -77,14 +77,72 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
   { name: 'Danyaa Asokkumar', email: 'da3292@srmist.edu.in', raNumber: 'RA2512703010006', position: 'Creatives & Design' },
   { name: 'Narlapati Manoj Naga Venkata Siva', email: 'manoj79817@gmail.com', raNumber: 'RA2411033010104', position: 'Creatives & Design' },
   { name: 'Shivangi', email: 'sp5317@srmist.edu.in', raNumber: 'RA2411003010817', position: 'Creatives & Design' },
+
+  // Faculty
+  { name: 'Dr. Godfrey Winster S', email: '', raNumber: '', position: 'Associate Professor' },
+  { name: 'Dr. M. Baskar', email: '', raNumber: '', position: 'Professor' },
 ]
 
 export const ALLOWED_NAMES = COMMITTEE_MEMBERS.map(member => member.name)
 
+// Normalize name for flexible matching (removes Dr., extra spaces, etc.)
+function normalizeName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/^dr\.?\s*/i, '') // Remove "Dr." or "Dr" prefix
+    .replace(/\s+/g, ' ') // Normalize multiple spaces to single space
+    .trim()
+}
+
+// Extract name parts for flexible matching
+function getNameParts(fullName: string): string[] {
+  const normalized = normalizeName(fullName)
+  const parts = normalized.split(/\s+/).filter(part => part.length > 0)
+  return parts
+}
+
+// Check if input name matches any part of the member's name
+function matchesName(inputName: string, memberName: string): boolean {
+  if (!inputName || !memberName) return false
+  
+  const normalizedInput = normalizeName(inputName)
+  const normalizedMember = normalizeName(memberName)
+  
+  // Exact match (case-insensitive)
+  if (normalizedInput === normalizedMember) return true
+  
+  // Check if input is contained in member name
+  if (normalizedMember.includes(normalizedInput)) return true
+  
+  // Check if any part of input matches any part of member name
+  const inputParts = getNameParts(inputName)
+  const memberParts = getNameParts(memberName)
+  
+  // If input has multiple parts, check if all parts are found in member name
+  if (inputParts.length > 1) {
+    return inputParts.every(part => 
+      memberParts.some(memberPart => memberPart.includes(part) || part.includes(memberPart))
+    )
+  }
+  
+  // Single word input - check if it matches any part of member name
+  return memberParts.some(part => 
+    part.includes(normalizedInput) || normalizedInput.includes(part)
+  )
+}
+
 export function getMemberByName(name: string): CommitteeMember | undefined {
   if (!name || typeof name !== 'string') return undefined
-  return COMMITTEE_MEMBERS.find(
+  
+  // First try exact match
+  const exactMatch = COMMITTEE_MEMBERS.find(
     member => member.name && typeof member.name === 'string' && member.name.toLowerCase() === name.toLowerCase()
+  )
+  if (exactMatch) return exactMatch
+  
+  // Then try flexible matching
+  return COMMITTEE_MEMBERS.find(
+    member => member.name && typeof member.name === 'string' && matchesName(name, member.name)
   )
 }
 

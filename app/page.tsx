@@ -4,6 +4,8 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import DashboardWithYearFilter from '@/components/dashboard/DashboardWithYearFilter'
 import HeaderImage from '@/components/dashboard/HeaderImage'
 import YearSelector from '@/components/dashboard/YearSelector'
+import AddExpenseButton from '@/components/dashboard/AddExpenseButton'
+import InstallPrompt from '@/components/pwa/InstallPrompt'
 import { MOCK_EXPENSES, MOCK_USER } from '@/lib/supabase/mock'
 import { createClient } from '@/lib/supabase/server'
 
@@ -46,12 +48,12 @@ export default async function HomePage() {
     <ProtectedRoute>
       <div style={{ 
         minHeight: '100vh',
-        paddingTop: '70px',
-      }}>
+        paddingTop: 'calc(60px + env(safe-area-inset-top, 0px))',
+      }} className="page-content">
         <Header />
         <LayoutWrapper>
         <main style={{ 
-          padding: '20px',
+          padding: 'clamp(12px, 2vw, 20px)',
           maxWidth: '1400px',
           margin: '0 auto',
         }}>
@@ -60,28 +62,30 @@ export default async function HomePage() {
           position: 'relative',
         }}>
           <HeaderImage />
-          <div style={{ marginBottom: '30px' }}>
+          <div style={{ marginBottom: 'clamp(20px, 3vw, 30px)' }}>
             <div style={{
               display: 'flex',
               justifyContent: 'flex-start',
               alignItems: 'center',
-              gap: '16px',
+              gap: 'clamp(12px, 2vw, 16px)',
               flexWrap: 'wrap',
             }}>
               <h1 style={{ 
-                fontSize: 'clamp(1.5rem, 4vw, 2rem)', 
+                fontSize: 'clamp(1.25rem, 4vw, 2rem)', 
                 fontWeight: 600, 
                 margin: 0,
                 color: 'var(--text-primary)',
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                whiteSpace: 'nowrap',
               }}>
                 Financial Dashboard
               </h1>
               <YearSelector />
+              <AddExpenseButton />
             </div>
           </div>
 
-          <div style={{ marginTop: '30px', position: 'relative' }}>
+          <div style={{ marginTop: 'clamp(20px, 3vw, 30px)', position: 'relative' }}>
             <DashboardWithYearFilter
               initialExpenses={recentExpenses}
               userRole={userRole}
@@ -90,6 +94,7 @@ export default async function HomePage() {
         </div>
         </main>
       </LayoutWrapper>
+      <InstallPrompt />
     </div>
     </ProtectedRoute>
   )

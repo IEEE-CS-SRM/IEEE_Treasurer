@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 
+// Increase timeout for this route (max 300 seconds for Vercel Pro, adjust for self-hosted)
+export const maxDuration = 300; // 5 minutes
+export const dynamic = 'force-dynamic';
+
 interface ValidationResult {
   ieee_number: string;
   name_initials: string | null;
@@ -208,7 +212,7 @@ class IEEEMembershipValidator {
           Origin: 'https://services24.ieee.org',
           Cookie: `PA.Global_Websession=${this.cookie}`,
         },
-        timeout: 30000,
+        timeout: 60000, // Increased to 60 seconds per request
       });
 
       const $ = cheerio.load(response.data);
@@ -373,9 +377,31 @@ export async function POST(request: NextRequest) {
     const endIdx = Math.min(startIdx + actualBatchSize, membershipIds.length);
     const batch = membershipIds.slice(startIdx, endIdx);
 
-    // Process requests in parallel for faster response
-    const promises = batch.map(memberId => validator.validateMember(memberId));
-    const batchResults = await Promise.all(promises);
+    // Process requests with a small delay between each to avoid overwhelming the service
+    // This helps prevent timeouts and rate limiting
+    const batchResults: ValidationResult[] = [];
+    for (let i = 0; i < batch.length; i++) {
+      const memberId = batch[i];
+      try {
+        const result = await validator.validateMember(memberId);
+        batchResults.push(result);
+        
+        // Add delay between requests (except for the last one)
+        if (i < batch.length - 1 && delay > 0) {
+          await validator.sleep(delay);
+        }
+      } catch (error: any) {
+        batchResults.push({
+          ieee_number: memberId,
+          name_initials: null,
+          membership_status: null,
+          member_grade: null,
+          standards_association_member: null,
+          society_memberships: null,
+          error: `Error: ${error.message || 'Unknown error'}`,
+        });
+      }
+    }
     
     // Check for session expiry errors
     const hasSessionError = batchResults.some(
@@ -396,8 +422,29 @@ export async function POST(request: NextRequest) {
       if (refreshedCookie) {
         console.log('Retrying with refreshed cookie...');
         const retryValidator = new IEEEMembershipValidator(refreshedCookie, delay);
-        const retryPromises = batch.map(memberId => retryValidator.validateMember(memberId));
-        const retryResults = await Promise.all(retryPromises);
+        const retryResults: ValidationResult[] = [];
+        for (let i = 0; i < batch.length; i++) {
+          const memberId = batch[i];
+          try {
+            const result = await retryValidator.validateMember(memberId);
+            retryResults.push(result);
+            
+            // Add delay between requests (except for the last one)
+            if (i < batch.length - 1 && delay > 0) {
+              await retryValidator.sleep(delay);
+            }
+          } catch (error: any) {
+            retryResults.push({
+              ieee_number: memberId,
+              name_initials: null,
+              membership_status: null,
+              member_grade: null,
+              standards_association_member: null,
+              society_memberships: null,
+              error: `Error: ${error.message || 'Unknown error'}`,
+            });
+          }
+        }
         results.push(...retryResults);
       } else {
         // If refresh failed, return original results with error

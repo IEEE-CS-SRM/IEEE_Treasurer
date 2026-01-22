@@ -98,6 +98,23 @@ export default function LanyardTracker() {
     loadLanyardStatuses()
   }, [])
 
+  const updateLanyardCollection = async () => {
+    try {
+      const response = await fetch('/api/lanyard/update-collection', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+
+      if (!response.ok) {
+        console.error('Failed to update lanyard collection')
+      }
+    } catch (err) {
+      console.error('Error updating lanyard collection:', err)
+    }
+  }
+
   const loadLanyardStatuses = async () => {
     try {
       setLoading(true)
@@ -148,6 +165,9 @@ export default function LanyardTracker() {
       })
       setLanyardStatuses(statuses)
       setLoading(false)
+      
+      // Update collection entry when data loads
+      updateLanyardCollection()
     } catch (err) {
       console.error('Error loading lanyard statuses:', err)
       // Initialize with all 0 on error
@@ -237,6 +257,9 @@ export default function LanyardTracker() {
         [name]: { received: newReceived, total: current.total }
       }))
       setError(null)
+
+      // Update the collection entry dynamically
+      await updateLanyardCollection()
     } catch (err) {
       console.error('Error updating lanyard status:', err)
       setError('Failed to update status. Please try again.')
@@ -614,7 +637,11 @@ function MemberRow({ member, received, total, isEditing, onIncrement, onDecremen
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
         }}>
-          {member.name}
+          <span style={{ 
+            color: member.name && member.name.toLowerCase().includes('harsh') ? '#7E5C09' : 'inherit' 
+          }}>
+            {member.name}
+          </span>
         </div>
         <div style={{
           fontSize: 'clamp(11px, 2.5vw, 12px)',

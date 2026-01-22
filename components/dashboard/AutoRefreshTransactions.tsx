@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import RecentTransactions from './RecentTransactions'
 import UserTotals from './UserTotals'
+import Sponsors from './Sponsors'
 import TreasuryBox from './TreasuryBox'
 import type { Expense, UserRole } from '@/lib/types'
 import type { AcademicYear } from '@/lib/utils'
@@ -59,6 +60,23 @@ export default function AutoRefreshTransactions({
   }, [selectedYear, allExpenses])
 
   useEffect(() => {
+    // Update lanyard collection when site opens
+    const updateLanyardCollection = async () => {
+      try {
+        await fetch('/api/lanyard/update-collection', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
+      } catch (err) {
+        console.error('Error updating lanyard collection:', err)
+      }
+    }
+    
+    // Update collection on mount
+    updateLanyardCollection()
+
     // Fetch immediately on mount
     fetchData()
 
@@ -84,6 +102,7 @@ export default function AutoRefreshTransactions({
         </div>
       )}
       <TreasuryBox expenses={expenses} />
+      <Sponsors expenses={expenses} />
       <UserTotals expenses={expenses} />
       <RecentTransactions
         expenses={expenses}

@@ -6,7 +6,7 @@ export default function LanyardPage() {
   return (
     <div style={{ 
       minHeight: '100vh',
-      paddingTop: 'clamp(60px, 8vw, 70px)',
+      paddingTop: 'calc(60px + env(safe-area-inset-top, 0px))',
     }}>
       <Header />
       <LayoutWrapper>

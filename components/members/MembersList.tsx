@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 
 export default function MembersList() {
   const [loggedInName, setLoggedInName] = useState<string | null>(null)
+  const [isMobile, setIsMobile] = useState(false)
   
   useEffect(() => {
     const updateName = async () => {
@@ -13,6 +14,13 @@ export default function MembersList() {
       setLoggedInName(name)
     }
     updateName()
+    
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
   }, [])
   
   const isHarshAgarwal = loggedInName && typeof loggedInName === 'string' && loggedInName.toLowerCase() === 'harsh agarwal'
@@ -30,40 +38,55 @@ export default function MembersList() {
     <div style={{ marginBottom: showSectionTitle ? '40px' : '0' }}>
       {showSectionTitle && (
         <h3 style={{
-          fontSize: '16px',
+          fontSize: isMobile ? '12px' : '16px',
           fontWeight: 600,
           color: 'var(--text-primary)',
-          marginBottom: '20px',
+          marginBottom: isMobile ? '12px' : '20px',
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
           textTransform: 'uppercase',
           letterSpacing: '0.05em',
+          whiteSpace: 'nowrap',
         }}>
           {members[0]?.position === 'Web Dev' ? 'Web Development Domain' : ''}
         </h3>
       )}
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', tableLayout: 'fixed' }}>
+      <div style={{ 
+        overflowX: isMobile ? 'hidden' : 'auto',
+        msOverflowStyle: 'none',
+        scrollbarWidth: 'none',
+        width: '100%',
+      }} className="scrollbar-hide">
+        <table style={{ 
+          width: '100%', 
+          tableLayout: isMobile ? 'fixed' : 'auto',
+        }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
               <th style={{
                 textAlign: 'left',
-                padding: '12px 16px',
-                fontSize: '12px',
+                padding: isMobile ? '8px 10px' : '12px 16px',
+                fontSize: isMobile ? '9px' : '12px',
                 fontWeight: 500,
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
+                whiteSpace: 'nowrap',
+                width: isMobile ? '50%' : 'auto',
+                minWidth: isMobile ? '0' : '150px',
               }}>Name</th>
               <th style={{
                 textAlign: 'left',
-                padding: '12px 16px',
-                fontSize: '12px',
+                padding: isMobile ? '8px 10px' : '12px 16px',
+                fontSize: isMobile ? '9px' : '12px',
                 fontWeight: 500,
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
+                whiteSpace: 'nowrap',
+                width: isMobile ? '50%' : 'auto',
+                minWidth: isMobile ? '0' : '150px',
               }}>Position</th>
-              {isHarshAgarwal && (
+              {isHarshAgarwal && !isMobile && (
                 <>
                   <th style={{
                     textAlign: 'left',
@@ -73,6 +96,8 @@ export default function MembersList() {
                     color: 'var(--text-secondary)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
+                    whiteSpace: 'nowrap',
+                    minWidth: '200px',
                   }}>Email</th>
                   <th style={{
                     textAlign: 'left',
@@ -82,6 +107,8 @@ export default function MembersList() {
                     color: 'var(--text-secondary)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
+                    whiteSpace: 'nowrap',
+                    minWidth: '120px',
                   }}>RA Number</th>
                 </>
               )}
@@ -103,32 +130,51 @@ export default function MembersList() {
                 }}
               >
                 <td style={{
-                  padding: '12px 16px',
+                  padding: isMobile ? '8px 10px' : '12px 16px',
                   color: 'var(--text-primary)',
-                  fontSize: '14px',
+                  fontSize: isMobile ? '11px' : '14px',
                   fontFamily: "'Space Grotesk', system-ui, sans-serif",
                   fontWeight: 500,
-                  verticalAlign: 'top',
+                  verticalAlign: 'middle',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  width: isMobile ? '50%' : 'auto',
+                  maxWidth: isMobile ? 'none' : '200px',
                 }}>
-                  {member.name}
+                  <span style={{ 
+                    color: member.name && member.name.toLowerCase().includes('harsh') ? '#7E5C09' : 'inherit',
+                    whiteSpace: 'nowrap',
+                  }}>
+                    {member.name}
+                  </span>
                 </td>
                 <td style={{
-                  padding: '12px 16px',
+                  padding: isMobile ? '8px 10px' : '12px 16px',
                   color: 'var(--text-secondary)',
-                  fontSize: '14px',
-                  verticalAlign: 'top',
+                  fontSize: isMobile ? '10px' : '14px',
+                  verticalAlign: 'middle',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  width: isMobile ? '50%' : 'auto',
+                  maxWidth: isMobile ? 'none' : '200px',
                 }}>
-                  {member.position}
+                  <span style={{ whiteSpace: 'nowrap' }}>{member.position}</span>
                 </td>
-                {isHarshAgarwal && (
+                {isHarshAgarwal && !isMobile && (
                   <>
                     <td style={{
                       padding: '12px 16px',
                       color: 'var(--text-secondary)',
                       fontSize: '14px',
                       verticalAlign: 'top',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '250px',
                     }}>
-                      {member.email}
+                      <span style={{ whiteSpace: 'nowrap' }}>{member.email}</span>
                     </td>
                     <td style={{
                       padding: '12px 16px',
@@ -136,8 +182,12 @@ export default function MembersList() {
                       fontSize: '13px',
                       fontFamily: 'monospace',
                       verticalAlign: 'top',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '150px',
                     }}>
-                      {member.raNumber}
+                      <span style={{ whiteSpace: 'nowrap' }}>{member.raNumber}</span>
                     </td>
                   </>
                 )}
@@ -154,17 +204,20 @@ export default function MembersList() {
       background: 'var(--card-bg)',
       border: '1px solid var(--border-color)',
       borderRadius: '8px',
-      padding: '24px',
+      padding: isMobile ? '12px' : '24px',
+      width: '100%',
+      boxSizing: 'border-box',
     }}>
       {/* Core Team Section */}
       <h3 style={{
-        fontSize: '16px',
+        fontSize: isMobile ? '12px' : '16px',
         fontWeight: 600,
         color: 'var(--text-primary)',
-        marginBottom: '20px',
+        marginBottom: isMobile ? '12px' : '20px',
         fontFamily: "'Space Grotesk', system-ui, sans-serif",
         textTransform: 'uppercase',
         letterSpacing: '0.05em',
+        whiteSpace: 'nowrap',
       }}>
         Core Team
       </h3>
@@ -174,14 +227,15 @@ export default function MembersList() {
       {WEB_DEV_MEMBERS.length > 0 && (
         <>
           <h3 style={{
-            fontSize: '16px',
+            fontSize: isMobile ? '12px' : '16px',
             fontWeight: 600,
             color: 'var(--text-primary)',
-            marginTop: '40px',
-            marginBottom: '20px',
+            marginTop: isMobile ? '24px' : '40px',
+            marginBottom: isMobile ? '12px' : '20px',
             fontFamily: "'Space Grotesk', system-ui, sans-serif",
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
+            whiteSpace: 'nowrap',
           }}>
             Web Development Domain
           </h3>

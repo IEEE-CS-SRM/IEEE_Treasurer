@@ -4,6 +4,15 @@ import { createClient } from '@/lib/supabase/server'
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
+    
+    // Check authentication - allow any logged-in user to submit expenses
+    const { data: { session } } = await supabase.auth.getSession()
+    const loggedInName = request.headers.get('x-logged-in-name') // For name-based login
+    
+    if (!session && !loggedInName) {
+      return NextResponse.json({ error: 'Unauthorized - Please log in to submit expenses' }, { status: 401 })
+    }
+    
     const body = await request.json()
 
     const {

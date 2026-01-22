@@ -71,14 +71,12 @@ export default function LoginPage() {
         return
       }
 
-      // Check if name matches a committee member
-      const matchedName = COMMITTEE_MEMBERS.find(
-        member => member.name && typeof member.name === 'string' && member.name.toLowerCase() === trimmedName.toLowerCase()
-      )
+      // Check if name matches a committee member (using flexible matching)
+      const matchedMember = getMemberByName(trimmedName)
 
-      if (matchedName) {
+      if (matchedMember) {
         // Save to localStorage (view-only access, no edit)
-        localStorage.setItem('ieee-treasurer-logged-in-name', matchedName.name)
+        localStorage.setItem('ieee-treasurer-logged-in-name', matchedMember.name)
         localStorage.setItem('ieee-treasurer-logged-in', 'true')
         
         router.push('/')
@@ -93,7 +91,7 @@ export default function LoginPage() {
   return (
     <div style={{ 
       minHeight: '100vh',
-      paddingTop: '70px',
+      paddingTop: 'calc(60px + env(safe-area-inset-top, 0px))',
     }}>
       <Header />
       <main style={{ 
@@ -207,6 +205,8 @@ export default function LoginPage() {
                       fontFamily: "'Space Grotesk', system-ui, sans-serif",
                       transition: 'all 0.2s ease',
                       boxSizing: 'border-box',
+                      WebkitAppearance: 'none',
+                      appearance: 'none',
                     }}
                     autoFocus
                     disabled={isLoading}
@@ -233,6 +233,8 @@ export default function LoginPage() {
                       fontFamily: "'Space Grotesk', system-ui, sans-serif",
                       transition: 'all 0.2s ease',
                       boxSizing: 'border-box',
+                      WebkitAppearance: 'none',
+                      appearance: 'none',
                     }}
                     disabled={isLoading}
                   />
@@ -256,10 +258,12 @@ export default function LoginPage() {
                     borderRadius: '8px',
                     background: 'var(--bg-primary)',
                     color: 'var(--text-primary)',
-                    fontSize: '14px',
+                    fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                     fontFamily: "'Space Grotesk', system-ui, sans-serif",
                     transition: 'all 0.2s ease',
                     boxSizing: 'border-box',
+                    WebkitAppearance: 'none',
+                    appearance: 'none',
                   }}
                   autoFocus
                   disabled={isLoading}

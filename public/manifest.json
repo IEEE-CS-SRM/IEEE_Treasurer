@@ -1,0 +1,44 @@
+{
+  "name": "IEEE Treasurer Panel",
+  "short_name": "IEEE Treasurer",
+  "description": "IEEE Computer Society SRMIST - Internal financial management dashboard",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "View financial dashboard",
+      "url": "/",
+      "icons": [{ "src": "/app-icon.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Lanyard Tracker",
+      "short_name": "Lanyard",
+      "description": "Track lanyard distribution",
+      "url": "/lanyard",
+      "icons": [{ "src": "/app-icon.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "prefer_related_applications": false
+}

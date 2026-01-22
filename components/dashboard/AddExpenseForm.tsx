@@ -132,9 +132,11 @@ export default function AddExpenseForm({ expense, onSuccess, onCancel }: AddExpe
                 border: '1px solid var(--border-color)',
                 borderRadius: '6px',
                 color: 'var(--text-primary)',
-                fontSize: '14px',
+                fontSize: '16px', // Minimum 16px to prevent iOS auto-zoom
                 fontFamily: "'Space Grotesk', system-ui, sans-serif",
                 MozAppearance: 'textfield',
+                WebkitAppearance: 'none',
+                appearance: 'none',
               }}
               onWheel={(e) => (e.target as HTMLElement).blur()}
             />
